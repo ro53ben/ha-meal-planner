@@ -350,7 +350,7 @@ export class MealPlannerPanel extends LitElement {
     if (!this._editingDish || !this._editingDish.name.trim()) return;
     await this.hass.callWS({
       type: "meal_planner/save_dish",
-      id: this._editingDish.id || null,
+      dish_id: this._editingDish.id || null,
       name: this._editingDish.name.trim(),
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,

@@ -74,7 +74,7 @@ def ws_subscribe(
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/save_dish",
-        vol.Optional("id"): vol.Any(str, None),
+        vol.Optional("dish_id"): vol.Any(str, None),
         vol.Required("name"): str,
         vol.Optional("proteins", default=[]): [str],
         vol.Optional("starches", default=[]): [str],
@@ -94,7 +94,8 @@ async def ws_save_dish(
     if not coord:
         connection.send_error(msg["id"], "not_ready", "Meal Planner is not loaded")
         return
-    dish = await coord.async_save_dish(msg)
+    dish_data = {**msg, "id": msg.get("dish_id")}
+    dish = await coord.async_save_dish(dish_data)
     connection.send_result(msg["id"], dish.to_dict())
 
 
