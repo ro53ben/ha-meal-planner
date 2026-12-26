@@ -41,6 +41,7 @@ export interface WeeklyTargets {
   min_fish_per_week: number;
   max_wildcards_per_week: number;
   min_repeat_gap_days: number;
+  protein_repeat_gaps?: Record<string, number>;
 }
 
 export interface PlanEntry {

@@ -56,6 +56,7 @@ export class MealPlannerPanel extends LitElement {
     min_fish_per_week: 1,
     max_wildcards_per_week: 1,
     min_repeat_gap_days: 14,
+    protein_repeat_gaps: { sausages: 7 },
   };
   @state() private _importCalendarEntity = "";
   @state() private _importDays = 35;
@@ -109,7 +110,13 @@ export class MealPlannerPanel extends LitElement {
   private _applySnapshot(snap: PlannerSnapshot): void {
     this._snapshot = snap;
     this._draftRules = snap.day_rules.map((r) => ({ ...r }));
-    this._draftTargets = { ...snap.weekly_targets };
+    this._draftTargets = {
+      ...snap.weekly_targets,
+      protein_repeat_gaps: {
+        sausages: 7,
+        ...(snap.weekly_targets.protein_repeat_gaps ?? {}),
+      },
+    };
     if (!this._importCalendarEntity) {
       const cals = this._availableCalendars();
       const legacy = cals.find((c) => c.includes("menu") && c !== snap.settings.calendar_entity);
@@ -851,6 +858,24 @@ export class MealPlannerPanel extends LitElement {
               (this._draftTargets = {
                 ...this._draftTargets,
                 min_repeat_gap_days: Number((e.target as HTMLInputElement).value),
+              })}
+          />
+        </div>
+        <div class="rule-row">
+          <span>Sausages Gap (d)</span>
+          <input
+            class="input"
+            type="number"
+            min="0"
+            max="60"
+            .value=${String(this._draftTargets.protein_repeat_gaps?.sausages ?? 7)}
+            @input=${(e: Event) =>
+              (this._draftTargets = {
+                ...this._draftTargets,
+                protein_repeat_gaps: {
+                  ...(this._draftTargets.protein_repeat_gaps ?? {}),
+                  sausages: Number((e.target as HTMLInputElement).value),
+                },
               })}
           />
         </div>

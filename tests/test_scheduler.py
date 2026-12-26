@@ -158,6 +158,32 @@ class TestScheduler(unittest.TestCase):
         )
         self.assertEqual(bumped, date(2026, 12, 28))
 
+    def test_protein_repeat_gap_enforced_for_sausages(self) -> None:
+        state = _sample_state()
+        state.dishes["sausages"] = Dish("sausages", "Sausages", ["sausages"], ["mash"], [1, 2, 3, 4])
+        state.dishes["sausage_pasta"] = Dish(
+            "sausage_pasta", "Sausage Pasta", ["sausages"], ["pasta"], [1, 2, 3, 4]
+        )
+        state.weekly_targets.protein_repeat_gaps = {"sausages": 7}
+
+        # Lock Sausages on Tue Dec 29
+        state.entries["2026-12-29"] = PlanEntry(
+            date="2026-12-29", planned_dish_id="sausages", locked=True
+        )
+        # 3 days later (Fri Jan 1) should trigger a sausages repeat-gap warning
+        state.entries["2027-01-01"] = PlanEntry(
+            date="2027-01-01", planned_dish_id="sausage_pasta", locked=True
+        )
+        warnings_fri = check_entry_warnings(state, date(2027, 1, 1))
+        self.assertTrue(any("sausages within 7d" in w for w in warnings_fri))
+
+        # 7 days later (Tue Jan 5) should have no warning
+        del state.entries["2027-01-01"]
+        state.entries["2027-01-05"] = PlanEntry(
+            date="2027-01-05", planned_dish_id="sausage_pasta", locked=True
+        )
+        self.assertEqual(check_entry_warnings(state, date(2027, 1, 5)), [])
+
     def test_compute_dish_stats_uses_actual_history(self) -> None:
         state = _sample_state()
         state.entries["2026-12-20"] = PlanEntry(

@@ -139,25 +139,35 @@ class DayRule:
 
 @dataclass
 class WeeklyTargets:
-    """Soft weekly balance targets used by the rotation engine."""
+    """Soft weekly balance targets and per-protein repeat gaps used by the rotation engine."""
 
     min_fish_per_week: int = 1
     max_wildcards_per_week: int = 1
     min_repeat_gap_days: int = 14
+    protein_repeat_gaps: dict[str, int] = field(default_factory=lambda: {"sausages": 7})
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "min_fish_per_week": self.min_fish_per_week,
             "max_wildcards_per_week": self.max_wildcards_per_week,
             "min_repeat_gap_days": self.min_repeat_gap_days,
+            "protein_repeat_gaps": {
+                str(k).lower(): int(v) for k, v in self.protein_repeat_gaps.items()
+            },
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> WeeklyTargets:
+        raw_gaps = data.get("protein_repeat_gaps")
+        if isinstance(raw_gaps, dict):
+            gaps = {str(k).lower(): max(0, int(v)) for k, v in raw_gaps.items()}
+        else:
+            gaps = {"sausages": 7}
         return cls(
             min_fish_per_week=int(data.get("min_fish_per_week", 1)),
             max_wildcards_per_week=int(data.get("max_wildcards_per_week", 1)),
             min_repeat_gap_days=int(data.get("min_repeat_gap_days", 14)),
+            protein_repeat_gaps=gaps,
         )
 
 

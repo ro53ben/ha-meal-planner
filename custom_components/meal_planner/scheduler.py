@@ -100,6 +100,23 @@ def check_candidate_warnings(
         if shared_s:
             warnings.append(f"Back-to-back {', '.join(shared_s)} (with next day)")
 
+    # Per-protein minimum repeat interval (e.g. sausages: 7 days)
+    for protein in sorted(proteins):
+        gap = state.weekly_targets.protein_repeat_gaps.get(protein, 0)
+        if gap <= 1:
+            continue
+        for delta in range(-(gap - 1), gap):
+            if delta in (-1, 0, 1):
+                # ±1 day already covered by back-to-back check above
+                continue
+            other_date = target + timedelta(days=delta)
+            other_dish = _dish_for_date(state, other_date)
+            if other_dish is not None and protein in other_dish.effective_proteins():
+                warnings.append(
+                    f"{protein} within {gap}d ({other_date.strftime('%a %d %b')})"
+                )
+                break
+
     return warnings
 
 
