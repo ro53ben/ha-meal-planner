@@ -249,10 +249,14 @@ class MealPlannerCoordinator:
         if dish_id is not None:
             entry.planned_dish_id = dish_id or None
             entry.planned_custom_text = None
+            entry.actual_dish_id = None
+            entry.actual_custom_text = None
             entry.status = "planned"
         elif custom_text is not None:
             entry.planned_custom_text = custom_text.strip() or None
             entry.planned_dish_id = None
+            entry.actual_dish_id = None
+            entry.actual_custom_text = None
             entry.status = "planned"
 
         if locked is not None:
