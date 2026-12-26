@@ -1026,7 +1026,8 @@ const Ht = pt`
   "Beer",
   "White Wine",
   "Red Wine",
-  "Any Wine"
+  "Any Wine",
+  "Cocktails"
 ], Lt = [
   "Monday",
   "Tuesday",

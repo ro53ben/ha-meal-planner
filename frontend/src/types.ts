@@ -108,6 +108,7 @@ export const DRINK_OPTIONS = [
   "White Wine",
   "Red Wine",
   "Any Wine",
+  "Cocktails",
 ] as const;
 
 export const WEEKDAY_NAMES = [
