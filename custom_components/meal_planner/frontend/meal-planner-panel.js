@@ -1511,7 +1511,7 @@ let p = class extends E {
               class="btn btn-sm ${this._dishFilter === s ? "btn-primary" : ""}"
               @click=${() => this._dishFilter = s}
             >
-              ${s === "all" ? "All" : s === "active" ? "Home Active" : s === "resting" ? "Resting" : "Takeaway / Out"}
+              ${s === "all" ? "All" : s === "active" ? "Home Active" : s === "resting" ? "Non-rota" : "Takeaway / Out"}
             </button>
           `
     )}
@@ -1538,7 +1538,7 @@ let p = class extends E {
                 </div>
                 <label
                   class="switch"
-                  title=${s.active ? "Active in rotation" : "Resting (mood off)"}
+                  title=${s.active ? "Active in rotation" : "Non-rota (paused)"}
                   @click=${(o) => o.stopPropagation()}
                 >
                   <input
@@ -1745,7 +1745,7 @@ let p = class extends E {
               <option value="">Choose any dish from your library...</option>
               ${t.dishes.map(
       (r) => l`<option value=${r.id}>
-                    ${r.name}${r.active ? "" : " (Resting)"}${r.category === "takeaway" ? " [Takeaway]" : ""}
+                    ${r.name}${r.active ? "" : " (Non-rota)"}${r.category === "takeaway" ? " [Takeaway]" : ""}
                   </option>`
     )}
             </select>
@@ -2084,7 +2084,7 @@ let p = class extends E {
       active: t.target.checked
     }}
               />
-              Active (untick to pause/rest without deleting)
+              Active (untick for non-rota without deleting)
             </label>
           </div>
 

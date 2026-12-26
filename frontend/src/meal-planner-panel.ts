@@ -711,7 +711,7 @@ export class MealPlannerPanel extends LitElement {
                 : f === "active"
                   ? "Home Active"
                   : f === "resting"
-                    ? "Resting"
+                    ? "Non-rota"
                     : "Takeaway / Out"}
             </button>
           `
@@ -752,7 +752,7 @@ export class MealPlannerPanel extends LitElement {
                 </div>
                 <label
                   class="switch"
-                  title=${dish.active ? "Active in rotation" : "Resting (mood off)"}
+                  title=${dish.active ? "Active in rotation" : "Non-rota (paused)"}
                   @click=${(e: Event) => e.stopPropagation()}
                 >
                   <input
@@ -992,7 +992,7 @@ export class MealPlannerPanel extends LitElement {
               ${snap.dishes.map(
                 (d) =>
                   html`<option value=${d.id}>
-                    ${d.name}${!d.active ? " (Resting)" : ""}${d.category === "takeaway" ? " [Takeaway]" : ""}
+                    ${d.name}${!d.active ? " (Non-rota)" : ""}${d.category === "takeaway" ? " [Takeaway]" : ""}
                   </option>`
               )}
             </select>
@@ -1365,7 +1365,7 @@ export class MealPlannerPanel extends LitElement {
                     active: (e.target as HTMLInputElement).checked,
                   })}
               />
-              Active (untick to pause/rest without deleting)
+              Active (untick for non-rota without deleting)
             </label>
           </div>
 
