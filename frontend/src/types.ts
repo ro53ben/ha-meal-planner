@@ -21,6 +21,7 @@ export interface Dish {
   name: string;
   proteins: string[];
   starches: string[];
+  drinks: string[];
   allowed_days: number[];
   is_wildcard: boolean;
   seasons: string[];
@@ -99,6 +100,14 @@ export const STARCH_OPTIONS = [
   "pastry",
   "bread",
   "none",
+] as const;
+
+export const DRINK_OPTIONS = [
+  "Soft Drink",
+  "Beer",
+  "White Wine",
+  "Red Wine",
+  "Any Wine",
 ] as const;
 
 export const WEEKDAY_NAMES = [

@@ -22,6 +22,7 @@ class TestModels(unittest.TestCase):
             name="Steak & Chips",
             proteins=["beef"],
             starches=["chips"],
+            drinks=["Red Wine", "Beer"],
             allowed_days=[4, 5],
             active=True,
             notes="Medium rare",
@@ -39,6 +40,7 @@ class TestModels(unittest.TestCase):
         self.assertEqual(restored.dishes["d1"].name, "Steak & Chips")
         self.assertEqual(restored.dishes["d1"].proteins, ["beef"])
         self.assertEqual(restored.dishes["d1"].starches, ["chips"])
+        self.assertEqual(restored.dishes["d1"].drinks, ["Red Wine", "Beer"])
         self.assertEqual(restored.dishes["d1"].allowed_days, [4, 5])
         self.assertTrue(restored.entries["2026-12-26"].locked)
 

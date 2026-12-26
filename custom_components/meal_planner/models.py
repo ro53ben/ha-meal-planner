@@ -43,6 +43,7 @@ class Dish:
     starches: list[str] = field(default_factory=list)
     allowed_days: list[int] = field(default_factory=lambda: [1, 2, 3, 4])
     is_wildcard: bool = False
+    drinks: list[str] = field(default_factory=list)
     seasons: list[str] = field(default_factory=lambda: ["all"])
     active: bool = True
     notes: str = ""
@@ -61,6 +62,7 @@ class Dish:
             "name": self.name,
             "proteins": list(self.proteins),
             "starches": list(self.starches),
+            "drinks": list(self.drinks),
             "allowed_days": sorted({int(d) for d in self.allowed_days if 0 <= int(d) <= 6}),
             "is_wildcard": self.is_wildcard,
             "seasons": list(self.seasons),
@@ -90,6 +92,7 @@ class Dish:
             name=str(data["name"]).strip(),
             proteins=[str(x).lower() for x in data.get("proteins", []) if x],
             starches=[str(x).lower() for x in data.get("starches", []) if x],
+            drinks=[str(x).strip() for x in data.get("drinks", []) if str(x).strip()],
             allowed_days=allowed_days,
             is_wildcard=is_wildcard,
             seasons=[str(x).lower() for x in data.get("seasons", ["all"]) if x] or ["all"],

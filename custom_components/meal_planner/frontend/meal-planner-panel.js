@@ -3,7 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const N = globalThis, L = N.ShadowRoot && (N.ShadyCSS === void 0 || N.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, I = Symbol(), G = /* @__PURE__ */ new WeakMap();
+const N = globalThis, L = N.ShadowRoot && (N.ShadyCSS === void 0 || N.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, I = Symbol(), Z = /* @__PURE__ */ new WeakMap();
 let rt = class {
   constructor(t, i, s) {
     if (this._$cssResult$ = !0, s !== I) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -14,7 +14,7 @@ let rt = class {
     const i = this.t;
     if (L && t === void 0) {
       const s = i !== void 0 && i.length === 1;
-      s && (t = G.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && G.set(i, t));
+      s && (t = Z.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && Z.set(i, t));
     }
     return t;
   }
@@ -35,7 +35,7 @@ const ht = (e) => new rt(typeof e == "string" ? e : e + "", void 0, I), pt = (e,
     const s = document.createElement("style"), a = N.litNonce;
     a !== void 0 && s.setAttribute("nonce", a), s.textContent = i.cssText, e.appendChild(s);
   }
-}, K = L ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+}, G = L ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const s of t.cssRules) i += s.cssText;
   return ht(i);
@@ -129,8 +129,8 @@ let x = class extends HTMLElement {
     const i = [];
     if (Array.isArray(t)) {
       const s = new Set(t.flat(1 / 0).reverse());
-      for (const a of s) i.unshift(K(a));
-    } else t !== void 0 && i.push(K(t));
+      for (const a of s) i.unshift(G(a));
+    } else t !== void 0 && i.push(G(t));
     return i;
   }
   static _$Eu(t, i) {
@@ -555,7 +555,7 @@ const Rt = { attribute: !0, type: String, converter: U, reflect: !1, hasChanged:
   }
   throw Error("Unsupported decorator location: " + s);
 };
-function Z(e) {
+function K(e) {
   return (t, i) => typeof i == "object" ? Ut(e, t, i) : ((s, a, n) => {
     const r = a.hasOwnProperty(n);
     return a.constructor.createProperty(n, s), r ? Object.getOwnPropertyDescriptor(a, n) : void 0;
@@ -567,7 +567,7 @@ function Z(e) {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 function m(e) {
-  return Z({ ...e, state: !0, attribute: !1 });
+  return K({ ...e, state: !0, attribute: !1 });
 }
 const Ht = pt`
   :host {
@@ -1022,6 +1022,12 @@ const Ht = pt`
   "bread",
   "none"
 ], jt = [
+  "Soft Drink",
+  "Beer",
+  "White Wine",
+  "Red Wine",
+  "Any Wine"
+], Lt = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -1034,10 +1040,10 @@ function nt(e) {
   const t = [...new Set(e)].sort((i, s) => i - s);
   return t.length === 7 ? "Every day" : t.length === 0 ? "None" : t.length >= 3 && t[t.length - 1] - t[0] === t.length - 1 ? `${R[t[0]]}–${R[t[t.length - 1]]}` : t.map((i) => R[i]).join(", ");
 }
-var Lt = Object.defineProperty, It = Object.getOwnPropertyDescriptor, _ = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? It(t, i) : t, n = e.length - 1, r; n >= 0; n--)
+var It = Object.defineProperty, Bt = Object.getOwnPropertyDescriptor, _ = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Bt(t, i) : t, n = e.length - 1, r; n >= 0; n--)
     (r = e[n]) && (a = (s ? r(t, i, a) : r(a)) || a);
-  return s && a && Lt(t, i, a), a;
+  return s && a && It(t, i, a), a;
 };
 let u = class extends T {
   constructor() {
@@ -1223,6 +1229,7 @@ let u = class extends T {
       name: "",
       proteins: ["none"],
       starches: ["none"],
+      drinks: [],
       allowed_days: [1, 2, 3, 4],
       is_wildcard: !1,
       seasons: ["all"],
@@ -1235,9 +1242,13 @@ let u = class extends T {
       ...e,
       proteins: [...e.proteins],
       starches: [...e.starches],
+      drinks: [...e.drinks ?? []],
       allowed_days: [...e.allowed_days],
       seasons: [...e.seasons]
     };
+  }
+  _toggleDrink(e, t) {
+    return e.includes(t) ? e.filter((i) => i !== t) : [...e, t];
   }
   _toggleAllowedDay(e, t) {
     const i = e.includes(t) ? e.filter((s) => s !== t) : [...e, t].sort((s, a) => s - a);
@@ -1256,6 +1267,7 @@ let u = class extends T {
       name: this._editingDish.name.trim(),
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,
+      drinks: this._editingDish.drinks,
       allowed_days: this._editingDish.allowed_days,
       is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
@@ -1420,7 +1432,10 @@ let u = class extends T {
             <div class="chips">
               ${c ? [
         ...c.proteins.filter((b) => b !== "none").map((b) => l`<span class="chip">${b}</span>`),
-        ...c.starches.filter((b) => b !== "none").map((b) => l`<span class="chip">${b}</span>`)
+        ...c.starches.filter((b) => b !== "none").map((b) => l`<span class="chip">${b}</span>`),
+        ...(c.drinks ?? []).map(
+          (b) => l`<span class="chip">${b}</span>`
+        )
       ] : d}
               ${o.map((b) => l`<span class="chip chip-warn">⚠ ${b}</span>`)}
             </div>
@@ -1430,7 +1445,7 @@ let u = class extends T {
     `;
   }
   _renderDishesTab() {
-    const e = this._snapshot, t = this._dishSearch.trim().toLowerCase(), i = e.dishes.filter((s) => !(this._dishFilter === "active" && !s.active || this._dishFilter === "resting" && s.active || t && !`${s.name} ${s.proteins.join(" ")} ${s.starches.join(" ")} ${nt(s.allowed_days)} ${s.is_wildcard ? "wildcard" : ""}`.toLowerCase().includes(t)));
+    const e = this._snapshot, t = this._dishSearch.trim().toLowerCase(), i = e.dishes.filter((s) => !(this._dishFilter === "active" && !s.active || this._dishFilter === "resting" && s.active || t && !`${s.name} ${s.proteins.join(" ")} ${s.starches.join(" ")} ${(s.drinks ?? []).join(" ")} ${nt(s.allowed_days)} ${s.is_wildcard ? "wildcard" : ""}`.toLowerCase().includes(t)));
     return l`
       <div class="search-row">
         <input
@@ -1468,6 +1483,9 @@ let u = class extends T {
                   <div class="chips">
                     ${s.proteins.filter((n) => n !== "none").map((n) => l`<span class="chip">${n}</span>`)}
                     ${s.starches.filter((n) => n !== "none").map((n) => l`<span class="chip">${n}</span>`)}
+                    ${(s.drinks ?? []).map(
+        (n) => l`<span class="chip">${n}</span>`
+      )}
                     <span class="chip chip-muted">${nt(s.allowed_days)}</span>
                     ${s.is_wildcard ? l`<span class="chip chip-muted">Wildcard</span>` : d}
                     ${a != null ? l`<span class="chip chip-muted">${a}d ago</span>` : d}
@@ -1501,7 +1519,7 @@ let u = class extends T {
       <div class="card">
         ${this._draftRules.map((a, n) => l`
           <div class="rule-row">
-            <strong>${jt[a.weekday]}</strong>
+            <strong>${Lt[a.weekday]}</strong>
             <select
               class="select"
               .value=${a.pinned_dish_id ?? ""}
@@ -1831,6 +1849,26 @@ let u = class extends T {
           </div>
 
           <div class="field">
+            <label>Drink (multi-choice, optional)</label>
+            <div class="chip-picker">
+              ${jt.map(
+      (t) => l`
+                  <button
+                    class="pick-chip ${(e.drinks ?? []).includes(t) ? "selected" : ""}"
+                    style="text-transform: none;"
+                    @click=${() => this._editingDish = {
+        ...e,
+        drinks: this._toggleDrink(e.drinks ?? [], t)
+      }}
+                  >
+                    ${t}
+                  </button>
+                `
+    )}
+            </div>
+          </div>
+
+          <div class="field">
             <label>Allowed Days</label>
             <div class="chip-picker" style="margin-bottom: 8px;">
               ${R.map(
@@ -1921,10 +1959,10 @@ let u = class extends T {
 };
 u.styles = Ht;
 _([
-  Z({ attribute: !1 })
+  K({ attribute: !1 })
 ], u.prototype, "hass", 2);
 _([
-  Z({ type: Boolean })
+  K({ type: Boolean })
 ], u.prototype, "narrow", 2);
 _([
   m()

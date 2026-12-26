@@ -74,6 +74,8 @@ def _build_description(iso_date: str, entry: PlanEntry, dish: Dish | None) -> st
             tags.append(f"Protein: {', '.join(proteins)}")
         if starches:
             tags.append(f"Starch: {', '.join(starches)}")
+        if dish.drinks:
+            tags.append(f"Drink: {', '.join(dish.drinks)}")
         if tags:
             lines.append(" | ".join(tags))
         if dish.notes:

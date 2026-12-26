@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { panelStyles } from "./styles";
 import {
+  DRINK_OPTIONS,
   DayRule,
   Dish,
   HomeAssistant,
@@ -317,6 +318,7 @@ export class MealPlannerPanel extends LitElement {
       name: "",
       proteins: ["none"],
       starches: ["none"],
+      drinks: [],
       allowed_days: [1, 2, 3, 4],
       is_wildcard: false,
       seasons: ["all"],
@@ -331,9 +333,16 @@ export class MealPlannerPanel extends LitElement {
       ...dish,
       proteins: [...dish.proteins],
       starches: [...dish.starches],
+      drinks: [...(dish.drinks ?? [])],
       allowed_days: [...dish.allowed_days],
       seasons: [...dish.seasons],
     };
+  }
+
+  private _toggleDrink(drinks: string[], value: string): string[] {
+    return drinks.includes(value)
+      ? drinks.filter((d) => d !== value)
+      : [...drinks, value];
   }
 
   private _toggleAllowedDay(days: number[], weekday: number): number[] {
@@ -362,6 +371,7 @@ export class MealPlannerPanel extends LitElement {
       name: this._editingDish.name.trim(),
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,
+      drinks: this._editingDish.drinks,
       allowed_days: this._editingDish.allowed_days,
       is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
@@ -586,6 +596,9 @@ export class MealPlannerPanel extends LitElement {
                     ...dish.starches
                       .filter((s) => s !== "none")
                       .map((s) => html`<span class="chip">${s}</span>`),
+                    ...(dish.drinks ?? []).map(
+                      (dr) => html`<span class="chip">${dr}</span>`
+                    ),
                   ]
                 : nothing}
               ${warnings.map((w) => html`<span class="chip chip-warn">⚠ ${w}</span>`)}
@@ -603,7 +616,7 @@ export class MealPlannerPanel extends LitElement {
       if (this._dishFilter === "active" && !d.active) return false;
       if (this._dishFilter === "resting" && d.active) return false;
       if (q) {
-        const hay = `${d.name} ${d.proteins.join(" ")} ${d.starches.join(" ")} ${formatAllowedDays(d.allowed_days)} ${d.is_wildcard ? "wildcard" : ""}`.toLowerCase();
+        const hay = `${d.name} ${d.proteins.join(" ")} ${d.starches.join(" ")} ${(d.drinks ?? []).join(" ")} ${formatAllowedDays(d.allowed_days)} ${d.is_wildcard ? "wildcard" : ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -652,6 +665,9 @@ export class MealPlannerPanel extends LitElement {
                     ${dish.starches
                       .filter((s) => s !== "none")
                       .map((s) => html`<span class="chip">${s}</span>`)}
+                    ${(dish.drinks ?? []).map(
+                      (dr) => html`<span class="chip">${dr}</span>`
+                    )}
                     <span class="chip chip-muted">${formatAllowedDays(dish.allowed_days)}</span>
                     ${dish.is_wildcard ? html`<span class="chip chip-muted">Wildcard</span>` : nothing}
                     ${daysSince !== null && daysSince !== undefined
@@ -1057,6 +1073,27 @@ export class MealPlannerPanel extends LitElement {
                       })}
                   >
                     ${s}
+                  </button>
+                `
+              )}
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Drink (multi-choice, optional)</label>
+            <div class="chip-picker">
+              ${DRINK_OPTIONS.map(
+                (dr) => html`
+                  <button
+                    class="pick-chip ${(dish.drinks ?? []).includes(dr) ? "selected" : ""}"
+                    style="text-transform: none;"
+                    @click=${() =>
+                      (this._editingDish = {
+                        ...dish,
+                        drinks: this._toggleDrink(dish.drinks ?? [], dr),
+                      })}
+                  >
+                    ${dr}
                   </button>
                 `
               )}
