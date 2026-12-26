@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "meal_planner"
-VERSION = "0.3.2"
+VERSION = "0.4.0"
 
 STORAGE_KEY = f"{DOMAIN}.storage"
 STORAGE_VERSION = 1

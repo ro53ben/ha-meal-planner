@@ -113,6 +113,23 @@ class TestScheduler(unittest.TestCase):
         self.assertTrue(len(by_id["salmon"].warnings) > 0)
         self.assertGreater(suggestions[0].score, by_id["pork_chips"].score)
 
+    def test_takeaway_dishes_never_auto_scheduled(self) -> None:
+        state = _sample_state()
+        state.dishes["kfc"] = Dish(
+            "kfc",
+            "KFC",
+            ["chicken"],
+            ["chips"],
+            [0, 1, 2, 3, 4, 5, 6],
+            category="takeaway",
+        )
+        generate_plan(state, date(2026, 12, 28), days=28, seed=19)
+        planned_ids = {e.planned_dish_id for e in state.entries.values()}
+        self.assertNotIn("kfc", planned_ids)
+
+        suggestions = suggest_swaps(state, date(2026, 12, 30), include_other_slots=True)
+        self.assertNotIn("kfc", {s.dish_id for s in suggestions})
+
     def test_compute_dish_stats_uses_actual_history(self) -> None:
         state = _sample_state()
         state.entries["2026-12-20"] = PlanEntry(

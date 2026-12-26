@@ -22,6 +22,7 @@ export interface Dish {
   proteins: string[];
   starches: string[];
   drinks: string[];
+  category: "home" | "takeaway";
   allowed_days: number[];
   is_wildcard: boolean;
   seasons: string[];

@@ -18,7 +18,7 @@ import {
 } from "./types";
 
 type ActiveTab = "plan" | "dishes" | "rules";
-type DishFilter = "all" | "active" | "resting";
+type DishFilter = "all" | "active" | "resting" | "takeaway";
 
 @customElement("meal-planner-panel")
 export class MealPlannerPanel extends LitElement {
@@ -47,6 +47,7 @@ export class MealPlannerPanel extends LitElement {
   @state() private _customMealText = "";
   @state() private _actualCustomText = "";
   @state() private _bumpToTomorrow = true;
+  @state() private _takeawayAsUnplanned = false;
 
   // Rules & Import state
   @state() private _draftRules: DayRule[] = [];
@@ -217,6 +218,7 @@ export class MealPlannerPanel extends LitElement {
     this._customMealText = entry?.planned_custom_text ?? "";
     this._actualCustomText = entry?.actual_custom_text ?? "";
     this._bumpToTomorrow = true;
+    this._takeawayAsUnplanned = false;
     await this._loadSuggestions(iso, false);
   }
 
@@ -311,6 +313,34 @@ export class MealPlannerPanel extends LitElement {
 
   // --- Dish CRUD ---
 
+  private async _pickTakeawayForSelectedDay(dish: Dish): Promise<void> {
+    if (!this._selectedDate) return;
+    if (this._takeawayAsUnplanned) {
+      await this.hass.callWS({
+        type: "meal_planner/log_actual",
+        date: this._selectedDate,
+        status: "swapped",
+        actual_dish_id: dish.id,
+        bump_planned_to_next_day: this._bumpToTomorrow,
+      });
+      this._selectedDate = null;
+      this._showToast(
+        this._bumpToTomorrow
+          ? `Logged ${dish.name} & bumped planned meal to tomorrow`
+          : `Logged ${dish.name}`
+      );
+    } else {
+      await this.hass.callWS({
+        type: "meal_planner/set_meal",
+        date: this._selectedDate,
+        dish_id: dish.id,
+        locked: true,
+      });
+      this._selectedDate = null;
+      this._showToast(`Planned ${dish.name}`);
+    }
+  }
+
   private _openNewDishModal(): void {
     this._isNewDish = true;
     this._editingDish = {
@@ -319,6 +349,7 @@ export class MealPlannerPanel extends LitElement {
       proteins: ["none"],
       starches: ["none"],
       drinks: [],
+      category: this._dishFilter === "takeaway" ? "takeaway" : "home",
       allowed_days: [1, 2, 3, 4],
       is_wildcard: false,
       seasons: ["all"],
@@ -334,6 +365,7 @@ export class MealPlannerPanel extends LitElement {
       proteins: [...dish.proteins],
       starches: [...dish.starches],
       drinks: [...(dish.drinks ?? [])],
+      category: dish.category === "takeaway" ? "takeaway" : "home",
       allowed_days: [...dish.allowed_days],
       seasons: [...dish.seasons],
     };
@@ -372,6 +404,7 @@ export class MealPlannerPanel extends LitElement {
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,
       drinks: this._editingDish.drinks,
+      category: this._editingDish.category,
       allowed_days: this._editingDish.allowed_days,
       is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
@@ -590,6 +623,9 @@ export class MealPlannerPanel extends LitElement {
             <div class="chips">
               ${dish
                 ? [
+                    ...(dish.category === "takeaway"
+                      ? [html`<span class="chip chip-primary">Takeaway / Out</span>`]
+                      : []),
                     ...dish.proteins
                       .filter((p) => p !== "none")
                       .map((p) => html`<span class="chip">${p}</span>`),
@@ -613,10 +649,11 @@ export class MealPlannerPanel extends LitElement {
     const snap = this._snapshot!;
     const q = this._dishSearch.trim().toLowerCase();
     const filtered = snap.dishes.filter((d) => {
-      if (this._dishFilter === "active" && !d.active) return false;
-      if (this._dishFilter === "resting" && d.active) return false;
+      if (this._dishFilter === "active" && (!d.active || d.category === "takeaway")) return false;
+      if (this._dishFilter === "resting" && (d.active || d.category === "takeaway")) return false;
+      if (this._dishFilter === "takeaway" && d.category !== "takeaway") return false;
       if (q) {
-        const hay = `${d.name} ${d.proteins.join(" ")} ${d.starches.join(" ")} ${(d.drinks ?? []).join(" ")} ${formatAllowedDays(d.allowed_days)} ${d.is_wildcard ? "wildcard" : ""}`.toLowerCase();
+        const hay = `${d.name} ${d.category} ${d.proteins.join(" ")} ${d.starches.join(" ")} ${(d.drinks ?? []).join(" ")} ${formatAllowedDays(d.allowed_days)} ${d.is_wildcard ? "wildcard" : ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -638,13 +675,19 @@ export class MealPlannerPanel extends LitElement {
       </div>
 
       <div class="action-bar">
-        ${(["all", "active", "resting"] as DishFilter[]).map(
+        ${(["all", "active", "resting", "takeaway"] as DishFilter[]).map(
           (f) => html`
             <button
               class="btn btn-sm ${this._dishFilter === f ? "btn-primary" : ""}"
               @click=${() => (this._dishFilter = f)}
             >
-              ${f === "all" ? "All" : f === "active" ? "Active" : "Resting"}
+              ${f === "all"
+                ? "All"
+                : f === "active"
+                  ? "Home Active"
+                  : f === "resting"
+                    ? "Resting"
+                    : "Takeaway / Out"}
             </button>
           `
         )}
@@ -654,11 +697,13 @@ export class MealPlannerPanel extends LitElement {
         ? html`<div class="empty">No dishes match your filter.</div>`
         : filtered.map((dish) => {
             const daysSince = dish.stats?.days_since;
+            const isTakeaway = dish.category === "takeaway";
             return html`
               <div class="card dish-row ${dish.active ? "" : "resting"}">
                 <div class="dish-info" style="cursor: pointer;" @click=${() => this._openEditDishModal(dish)}>
                   <div class="meal-title" style="margin-bottom: 4px;">${dish.name}</div>
                   <div class="chips">
+                    ${isTakeaway ? html`<span class="chip chip-primary">Takeaway / Out</span>` : nothing}
                     ${dish.proteins
                       .filter((p) => p !== "none")
                       .map((p) => html`<span class="chip">${p}</span>`)}
@@ -668,7 +713,9 @@ export class MealPlannerPanel extends LitElement {
                     ${(dish.drinks ?? []).map(
                       (dr) => html`<span class="chip">${dr}</span>`
                     )}
-                    <span class="chip chip-muted">${formatAllowedDays(dish.allowed_days)}</span>
+                    ${!isTakeaway
+                      ? html`<span class="chip chip-muted">${formatAllowedDays(dish.allowed_days)}</span>`
+                      : nothing}
                     ${dish.is_wildcard ? html`<span class="chip chip-muted">Wildcard</span>` : nothing}
                     ${daysSince !== null && daysSince !== undefined
                       ? html`<span class="chip chip-muted">${daysSince}d ago</span>`
@@ -941,6 +988,55 @@ export class MealPlannerPanel extends LitElement {
                 )}
           </div>
 
+          <div class="section-title">Takeaway / Eating Out</div>
+          ${(() => {
+            const takeaways = snap.dishes.filter(
+              (d) => d.category === "takeaway" && d.active
+            );
+            if (!takeaways.length) {
+              return html`<div class="meal-sub">No takeaway / eating out options yet. Add them in the Dishes tab.</div>`;
+            }
+            return html`
+              <div class="action-bar" style="margin-bottom: 8px; flex-direction: column; align-items: flex-start; gap: 4px;">
+                <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                  <input
+                    type="checkbox"
+                    .checked=${this._takeawayAsUnplanned}
+                    @change=${(e: Event) =>
+                      (this._takeawayAsUnplanned = (e.target as HTMLInputElement).checked)}
+                  />
+                  Unplanned substitution (log instead of replacing plan)
+                </label>
+                ${this._takeawayAsUnplanned
+                  ? html`
+                      <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 6px; margin-left: 18px;">
+                        <input
+                          type="checkbox"
+                          .checked=${this._bumpToTomorrow}
+                          @change=${(e: Event) =>
+                            (this._bumpToTomorrow = (e.target as HTMLInputElement).checked)}
+                        />
+                        Bump planned meal (${currentTitle}) to tomorrow
+                      </label>
+                    `
+                  : nothing}
+              </div>
+              <div class="chip-picker" style="margin-bottom: 12px;">
+                ${takeaways.map(
+                  (t) => html`
+                    <button
+                      class="pick-chip"
+                      style="text-transform: none;"
+                      @click=${() => this._pickTakeawayForSelectedDay(t)}
+                    >
+                      ${t.name}
+                    </button>
+                  `
+                )}
+              </div>
+            `;
+          })()}
+
           <div class="section-title">Swap With Another Day</div>
           <div class="search-row">
             <select
@@ -1040,6 +1136,26 @@ export class MealPlannerPanel extends LitElement {
           </div>
 
           <div class="field">
+            <label>Category</label>
+            <div class="chip-picker">
+              <button
+                class="pick-chip ${dish.category !== "takeaway" ? "selected" : ""}"
+                style="text-transform: none;"
+                @click=${() => (this._editingDish = { ...dish, category: "home" })}
+              >
+                Home Cooked (in rotation)
+              </button>
+              <button
+                class="pick-chip ${dish.category === "takeaway" ? "selected" : ""}"
+                style="text-transform: none;"
+                @click=${() => (this._editingDish = { ...dish, category: "takeaway" })}
+              >
+                Takeaway / Eating Out (manual only)
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
             <label>Protein / Meat (avoided back-to-back)</label>
             <div class="chip-picker">
               ${PROTEIN_OPTIONS.map(
@@ -1100,70 +1216,74 @@ export class MealPlannerPanel extends LitElement {
             </div>
           </div>
 
-          <div class="field">
-            <label>Allowed Days</label>
-            <div class="chip-picker" style="margin-bottom: 8px;">
-              ${WEEKDAY_SHORT.map(
-                (label, wd) => html`
-                  <button
-                    class="pick-chip ${dish.allowed_days.includes(wd) ? "selected" : ""}"
-                    @click=${() =>
-                      (this._editingDish = {
-                        ...dish,
-                        allowed_days: this._toggleAllowedDay(dish.allowed_days, wd),
-                      })}
-                  >
-                    ${label}
-                  </button>
-                `
-              )}
-            </div>
-            <div class="action-bar" style="margin-bottom: 0;">
-              <button
-                class="btn btn-sm"
-                @click=${() =>
-                  (this._editingDish = { ...dish, allowed_days: [1, 2, 3, 4] })}
-              >
-                Tue–Fri
-              </button>
-              <button
-                class="btn btn-sm"
-                @click=${() =>
-                  (this._editingDish = { ...dish, allowed_days: [4, 5] })}
-              >
-                Fri–Sat
-              </button>
-              <button
-                class="btn btn-sm"
-                @click=${() =>
-                  (this._editingDish = { ...dish, allowed_days: [6] })}
-              >
-                Sun
-              </button>
-              <button
-                class="btn btn-sm"
-                @click=${() =>
-                  (this._editingDish = { ...dish, allowed_days: [0, 1, 2, 3, 4, 5, 6] })}
-              >
-                Every day
-              </button>
-            </div>
-          </div>
+          ${dish.category !== "takeaway"
+            ? html`
+                <div class="field">
+                  <label>Allowed Days</label>
+                  <div class="chip-picker" style="margin-bottom: 8px;">
+                    ${WEEKDAY_SHORT.map(
+                      (label, wd) => html`
+                        <button
+                          class="pick-chip ${dish.allowed_days.includes(wd) ? "selected" : ""}"
+                          @click=${() =>
+                            (this._editingDish = {
+                              ...dish,
+                              allowed_days: this._toggleAllowedDay(dish.allowed_days, wd),
+                            })}
+                        >
+                          ${label}
+                        </button>
+                      `
+                    )}
+                  </div>
+                  <div class="action-bar" style="margin-bottom: 0;">
+                    <button
+                      class="btn btn-sm"
+                      @click=${() =>
+                        (this._editingDish = { ...dish, allowed_days: [1, 2, 3, 4] })}
+                    >
+                      Tue–Fri
+                    </button>
+                    <button
+                      class="btn btn-sm"
+                      @click=${() =>
+                        (this._editingDish = { ...dish, allowed_days: [4, 5] })}
+                    >
+                      Fri–Sat
+                    </button>
+                    <button
+                      class="btn btn-sm"
+                      @click=${() =>
+                        (this._editingDish = { ...dish, allowed_days: [6] })}
+                    >
+                      Sun
+                    </button>
+                    <button
+                      class="btn btn-sm"
+                      @click=${() =>
+                        (this._editingDish = { ...dish, allowed_days: [0, 1, 2, 3, 4, 5, 6] })}
+                    >
+                      Every day
+                    </button>
+                  </div>
+                </div>
 
-          <div class="field">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
-              <input
-                type="checkbox"
-                .checked=${dish.is_wildcard}
-                @change=${(e: Event) =>
-                  (this._editingDish = {
-                    ...dish,
-                    is_wildcard: (e.target as HTMLInputElement).checked,
-                  })}
-              />
-              Wildcard dish (e.g. Random / Cookbook — limited per week)
-            </label>
-          </div>
+                <div class="field">
+                  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
+                    <input
+                      type="checkbox"
+                      .checked=${dish.is_wildcard}
+                      @change=${(e: Event) =>
+                        (this._editingDish = {
+                          ...dish,
+                          is_wildcard: (e.target as HTMLInputElement).checked,
+                        })}
+                    />
+                    Wildcard dish (e.g. Random / Cookbook — limited per week)
+                  </label>
+                </div>
+              `
+            : nothing}
 
           <div class="field">
             <label>Notes (optional)</label>

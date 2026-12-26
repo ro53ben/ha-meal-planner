@@ -45,7 +45,7 @@ const ht = (e) => new rt(typeof e == "string" ? e : e + "", void 0, I), pt = (e,
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: _t, defineProperty: mt, getOwnPropertyDescriptor: gt, getOwnPropertyNames: bt, getOwnPropertySymbols: yt, getPrototypeOf: ft } = Object, z = globalThis, Y = z.trustedTypes, $t = Y ? Y.emptyScript : "", vt = z.reactiveElementPolyfillSupport, A = (e, t) => e, U = { toAttribute(e, t) {
+const { is: _t, defineProperty: mt, getOwnPropertyDescriptor: gt, getOwnPropertyNames: yt, getOwnPropertySymbols: bt, getPrototypeOf: ft } = Object, z = globalThis, Y = z.trustedTypes, $t = Y ? Y.emptyScript : "", vt = z.reactiveElementPolyfillSupport, A = (e, t) => e, R = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
       e = e ? $t : null;
@@ -73,7 +73,7 @@ const { is: _t, defineProperty: mt, getOwnPropertyDescriptor: gt, getOwnProperty
       }
   }
   return i;
-} }, B = (e, t) => !_t(e, t), J = { attribute: !0, type: String, converter: U, reflect: !1, useDefault: !1, hasChanged: B };
+} }, F = (e, t) => !_t(e, t), J = { attribute: !0, type: String, converter: R, reflect: !1, useDefault: !1, hasChanged: F };
 Symbol.metadata ??= Symbol("metadata"), z.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let x = class extends HTMLElement {
   static addInitializer(t) {
@@ -110,7 +110,7 @@ let x = class extends HTMLElement {
   static finalize() {
     if (this.hasOwnProperty(A("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(A("properties"))) {
-      const i = this.properties, s = [...bt(i), ...yt(i)];
+      const i = this.properties, s = [...yt(i), ...bt(i)];
       for (const a of s) this.createProperty(a, i[a]);
     }
     const t = this[Symbol.metadata];
@@ -172,14 +172,14 @@ let x = class extends HTMLElement {
   _$ET(t, i) {
     const s = this.constructor.elementProperties.get(t), a = this.constructor._$Eu(t, s);
     if (a !== void 0 && s.reflect === !0) {
-      const n = (s.converter?.toAttribute !== void 0 ? s.converter : U).toAttribute(i, s.type);
+      const n = (s.converter?.toAttribute !== void 0 ? s.converter : R).toAttribute(i, s.type);
       this._$Em = t, n == null ? this.removeAttribute(a) : this.setAttribute(a, n), this._$Em = null;
     }
   }
   _$AK(t, i) {
     const s = this.constructor, a = s._$Eh.get(t);
     if (a !== void 0 && this._$Em !== a) {
-      const n = s.getPropertyOptions(a), r = typeof n.converter == "function" ? { fromAttribute: n.converter } : n.converter?.fromAttribute !== void 0 ? n.converter : U;
+      const n = s.getPropertyOptions(a), r = typeof n.converter == "function" ? { fromAttribute: n.converter } : n.converter?.fromAttribute !== void 0 ? n.converter : R;
       this._$Em = a;
       const c = r.fromAttribute(i, n.type);
       this[a] = c ?? this._$Ej?.get(a) ?? c, this._$Em = null;
@@ -188,7 +188,7 @@ let x = class extends HTMLElement {
   requestUpdate(t, i, s, a = !1, n) {
     if (t !== void 0) {
       const r = this.constructor;
-      if (a === !1 && (n = this[t]), s ??= r.getPropertyOptions(t), !((s.hasChanged ?? B)(n, i) || s.useDefault && s.reflect && n === this._$Ej?.get(t) && !this.hasAttribute(r._$Eu(t, s)))) return;
+      if (a === !1 && (n = this[t]), s ??= r.getPropertyOptions(t), !((s.hasChanged ?? F)(n, i) || s.useDefault && s.reflect && n === this._$Ej?.get(t) && !this.hasAttribute(r._$Eu(t, s)))) return;
       this.C(t, i, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -262,9 +262,9 @@ x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const F = globalThis, X = (e) => e, H = F.trustedTypes, Q = H ? H.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ot = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, lt = "?" + f, wt = `<${lt}>`, w = document, E = () => w.createComment(""), C = (e) => e === null || typeof e != "object" && typeof e != "function", q = Array.isArray, xt = (e) => q(e) || typeof e?.[Symbol.iterator] == "function", j = `[ 	
+const B = globalThis, X = (e) => e, H = B.trustedTypes, Q = H ? H.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ot = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, lt = "?" + f, wt = `<${lt}>`, w = document, E = () => w.createComment(""), C = (e) => e === null || typeof e != "object" && typeof e != "function", q = Array.isArray, xt = (e) => q(e) || typeof e?.[Symbol.iterator] == "function", j = `[ 	
 \f\r]`, S = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, tt = /-->/g, et = />/g, $ = RegExp(`>|${j}(?:([^\\s"'>=/]+)(${j}*=${j}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), st = /'/g, it = /"/g, ct = /^(?:script|style|textarea|title)$/i, kt = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), l = kt(1), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), at = /* @__PURE__ */ new WeakMap(), v = w.createTreeWalker(w, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), st = /'/g, it = /"/g, ct = /^(?:script|style|textarea|title)$/i, kt = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), l = kt(1), k = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), at = /* @__PURE__ */ new WeakMap(), v = w.createTreeWalker(w, 129);
 function dt(e, t) {
   if (!q(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Q !== void 0 ? Q.createHTML(t) : t;
@@ -274,35 +274,35 @@ const Dt = (e, t) => {
   let a, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = S;
   for (let c = 0; c < i; c++) {
     const o = e[c];
-    let h, g, p = -1, y = 0;
-    for (; y < o.length && (r.lastIndex = y, g = r.exec(o), g !== null); ) y = r.lastIndex, r === S ? g[1] === "!--" ? r = tt : g[1] !== void 0 ? r = et : g[2] !== void 0 ? (ct.test(g[2]) && (a = RegExp("</" + g[2], "g")), r = $) : g[3] !== void 0 && (r = $) : r === $ ? g[0] === ">" ? (r = a ?? S, p = -1) : g[1] === void 0 ? p = -2 : (p = r.lastIndex - g[2].length, h = g[1], r = g[3] === void 0 ? $ : g[3] === '"' ? it : st) : r === it || r === st ? r = $ : r === tt || r === et ? r = S : (r = $, a = void 0);
-    const b = r === $ && e[c + 1].startsWith("/>") ? " " : "";
-    n += r === S ? o + wt : p >= 0 ? (s.push(h), o.slice(0, p) + ot + o.slice(p) + f + b) : o + f + (p === -2 ? c : b);
+    let d, g, p = -1, b = 0;
+    for (; b < o.length && (r.lastIndex = b, g = r.exec(o), g !== null); ) b = r.lastIndex, r === S ? g[1] === "!--" ? r = tt : g[1] !== void 0 ? r = et : g[2] !== void 0 ? (ct.test(g[2]) && (a = RegExp("</" + g[2], "g")), r = $) : g[3] !== void 0 && (r = $) : r === $ ? g[0] === ">" ? (r = a ?? S, p = -1) : g[1] === void 0 ? p = -2 : (p = r.lastIndex - g[2].length, d = g[1], r = g[3] === void 0 ? $ : g[3] === '"' ? it : st) : r === it || r === st ? r = $ : r === tt || r === et ? r = S : (r = $, a = void 0);
+    const y = r === $ && e[c + 1].startsWith("/>") ? " " : "";
+    n += r === S ? o + wt : p >= 0 ? (s.push(d), o.slice(0, p) + ot + o.slice(p) + f + y) : o + f + (p === -2 ? c : y);
   }
   return [dt(e, n + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
-class M {
+class P {
   constructor({ strings: t, _$litType$: i }, s) {
     let a;
     this.parts = [];
     let n = 0, r = 0;
-    const c = t.length - 1, o = this.parts, [h, g] = Dt(t, i);
-    if (this.el = M.createElement(h, s), v.currentNode = this.el.content, i === 2 || i === 3) {
+    const c = t.length - 1, o = this.parts, [d, g] = Dt(t, i);
+    if (this.el = P.createElement(d, s), v.currentNode = this.el.content, i === 2 || i === 3) {
       const p = this.el.content.firstChild;
       p.replaceWith(...p.childNodes);
     }
     for (; (a = v.nextNode()) !== null && o.length < c; ) {
       if (a.nodeType === 1) {
         if (a.hasAttributes()) for (const p of a.getAttributeNames()) if (p.endsWith(ot)) {
-          const y = g[r++], b = a.getAttribute(p).split(f), O = /([.?@])?(.*)/.exec(y);
-          o.push({ type: 1, index: n, name: O[2], strings: b, ctor: O[1] === "." ? At : O[1] === "?" ? Tt : O[1] === "@" ? Et : W }), a.removeAttribute(p);
+          const b = g[r++], y = a.getAttribute(p).split(f), O = /([.?@])?(.*)/.exec(b);
+          o.push({ type: 1, index: n, name: O[2], strings: y, ctor: O[1] === "." ? At : O[1] === "?" ? Tt : O[1] === "@" ? Et : W }), a.removeAttribute(p);
         } else p.startsWith(f) && (o.push({ type: 6, index: n }), a.removeAttribute(p));
         if (ct.test(a.tagName)) {
-          const p = a.textContent.split(f), y = p.length - 1;
-          if (y > 0) {
+          const p = a.textContent.split(f), b = p.length - 1;
+          if (b > 0) {
             a.textContent = H ? H.emptyScript : "";
-            for (let b = 0; b < y; b++) a.append(p[b], E()), v.nextNode(), o.push({ type: 2, index: ++n });
-            a.append(p[y], E());
+            for (let y = 0; y < b; y++) a.append(p[y], E()), v.nextNode(), o.push({ type: 2, index: ++n });
+            a.append(p[b], E());
           }
         }
       } else if (a.nodeType === 8) if (a.data === lt) o.push({ type: 2, index: n });
@@ -340,8 +340,8 @@ class St {
     let n = v.nextNode(), r = 0, c = 0, o = s[0];
     for (; o !== void 0; ) {
       if (r === o.index) {
-        let h;
-        o.type === 2 ? h = new P(n, n.nextSibling, this, t) : o.type === 1 ? h = new o.ctor(n, o.name, o.strings, this, t) : o.type === 6 && (h = new Ct(n, this, t)), this._$AV.push(h), o = s[++c];
+        let d;
+        o.type === 2 ? d = new M(n, n.nextSibling, this, t) : o.type === 1 ? d = new o.ctor(n, o.name, o.strings, this, t) : o.type === 6 && (d = new Ct(n, this, t)), this._$AV.push(d), o = s[++c];
       }
       r !== o?.index && (n = v.nextNode(), r++);
     }
@@ -352,12 +352,12 @@ class St {
     for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(t, s, i), i += s.strings.length - 2) : s._$AI(t[i])), i++;
   }
 }
-class P {
+class M {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
   constructor(t, i, s, a) {
-    this.type = 2, this._$AH = d, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = a, this._$Cv = a?.isConnected ?? !0;
+    this.type = 2, this._$AH = h, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = a, this._$Cv = a?.isConnected ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -371,7 +371,7 @@ class P {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = D(this, t, i), C(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : xt(t) ? this.k(t) : this._(t);
+    t = D(this, t, i), C(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : xt(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,10 +380,10 @@ class P {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== d && C(this._$AH) ? this._$AA.nextSibling.data = t : this.T(w.createTextNode(t)), this._$AH = t;
+    this._$AH !== h && C(this._$AH) ? this._$AA.nextSibling.data = t : this.T(w.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: i, _$litType$: s } = t, a = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = M.createElement(dt(s.h, s.h[0]), this.options)), s);
+    const { values: i, _$litType$: s } = t, a = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = P.createElement(dt(s.h, s.h[0]), this.options)), s);
     if (this._$AH?._$AD === a) this._$AH.p(i);
     else {
       const n = new St(a, this), r = n.u(this.options);
@@ -392,13 +392,13 @@ class P {
   }
   _$AC(t) {
     let i = at.get(t.strings);
-    return i === void 0 && at.set(t.strings, i = new M(t)), i;
+    return i === void 0 && at.set(t.strings, i = new P(t)), i;
   }
   k(t) {
     q(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
     let s, a = 0;
-    for (const n of t) a === i.length ? i.push(s = new P(this.O(E()), this.O(E()), this, this.options)) : s = i[a], s._$AI(n), a++;
+    for (const n of t) a === i.length ? i.push(s = new M(this.O(E()), this.O(E()), this, this.options)) : s = i[a], s._$AI(n), a++;
     a < i.length && (this._$AR(s && s._$AB.nextSibling, a), i.length = a);
   }
   _$AR(t = this._$AA.nextSibling, i) {
@@ -419,7 +419,7 @@ class W {
     return this._$AM._$AU;
   }
   constructor(t, i, s, a, n) {
-    this.type = 1, this._$AH = d, this._$AN = void 0, this.element = t, this.name = i, this._$AM = a, this.options = n, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = d;
+    this.type = 1, this._$AH = h, this._$AN = void 0, this.element = t, this.name = i, this._$AM = a, this.options = n, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = h;
   }
   _$AI(t, i = this, s, a) {
     const n = this.strings;
@@ -427,13 +427,13 @@ class W {
     if (n === void 0) t = D(this, t, i, 0), r = !C(t) || t !== this._$AH && t !== k, r && (this._$AH = t);
     else {
       const c = t;
-      let o, h;
-      for (t = n[0], o = 0; o < n.length - 1; o++) h = D(this, c[s + o], i, o), h === k && (h = this._$AH[o]), r ||= !C(h) || h !== this._$AH[o], h === d ? t = d : t !== d && (t += (h ?? "") + n[o + 1]), this._$AH[o] = h;
+      let o, d;
+      for (t = n[0], o = 0; o < n.length - 1; o++) d = D(this, c[s + o], i, o), d === k && (d = this._$AH[o]), r ||= !C(d) || d !== this._$AH[o], d === h ? t = h : t !== h && (t += (d ?? "") + n[o + 1]), this._$AH[o] = d;
     }
     r && !a && this.j(t);
   }
   j(t) {
-    t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === h ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
 class At extends W {
@@ -441,7 +441,7 @@ class At extends W {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === d ? void 0 : t;
+    this.element[this.name] = t === h ? void 0 : t;
   }
 }
 class Tt extends W {
@@ -449,7 +449,7 @@ class Tt extends W {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== d);
+    this.element.toggleAttribute(this.name, !!t && t !== h);
   }
 }
 class Et extends W {
@@ -457,8 +457,8 @@ class Et extends W {
     super(t, i, s, a, n), this.type = 5;
   }
   _$AI(t, i = this) {
-    if ((t = D(this, t, i, 0) ?? d) === k) return;
-    const s = this._$AH, a = t === d && s !== d || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, n = t !== d && (s === d || a);
+    if ((t = D(this, t, i, 0) ?? h) === k) return;
+    const s = this._$AH, a = t === h && s !== h || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, n = t !== h && (s === h || a);
     a && this.element.removeEventListener(this.name, this, s), n && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
@@ -476,14 +476,14 @@ class Ct {
     D(this, t);
   }
 }
-const Mt = F.litHtmlPolyfillSupport;
-Mt?.(M, P), (F.litHtmlVersions ??= []).push("3.3.3");
-const Pt = (e, t, i) => {
+const Pt = B.litHtmlPolyfillSupport;
+Pt?.(P, M), (B.litHtmlVersions ??= []).push("3.3.3");
+const Mt = (e, t, i) => {
   const s = i?.renderBefore ?? t;
   let a = s._$litPart$;
   if (a === void 0) {
     const n = i?.renderBefore ?? null;
-    s._$litPart$ = a = new P(t.insertBefore(E(), n), n, void 0, i ?? {});
+    s._$litPart$ = a = new M(t.insertBefore(E(), n), n, void 0, i ?? {});
   }
   return a._$AI(e), a;
 };
@@ -503,7 +503,7 @@ class T extends x {
   }
   update(t) {
     const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Pt(i, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Mt(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -534,7 +534,7 @@ const Nt = (e) => (t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Rt = { attribute: !0, type: String, converter: U, reflect: !1, hasChanged: B }, Ut = (e = Rt, t, i) => {
+const Ut = { attribute: !0, type: String, converter: R, reflect: !1, hasChanged: F }, Rt = (e = Ut, t, i) => {
   const { kind: s, metadata: a } = i;
   let n = globalThis.litPropertyMetadata.get(a);
   if (n === void 0 && globalThis.litPropertyMetadata.set(a, n = /* @__PURE__ */ new Map()), s === "setter" && ((e = Object.create(e)).wrapped = !0), n.set(i.name, e), s === "accessor") {
@@ -556,7 +556,7 @@ const Rt = { attribute: !0, type: String, converter: U, reflect: !1, hasChanged:
   throw Error("Unsupported decorator location: " + s);
 };
 function K(e) {
-  return (t, i) => typeof i == "object" ? Ut(e, t, i) : ((s, a, n) => {
+  return (t, i) => typeof i == "object" ? Rt(e, t, i) : ((s, a, n) => {
     const r = a.hasOwnProperty(n);
     return a.constructor.createProperty(n, s), r ? Object.getOwnPropertyDescriptor(a, n) : void 0;
   })(e, t, i);
@@ -1038,19 +1038,19 @@ const Ht = pt`
   "Friday",
   "Saturday",
   "Sunday"
-], R = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+], U = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 function nt(e) {
   const t = [...new Set(e)].sort((i, s) => i - s);
-  return t.length === 7 ? "Every day" : t.length === 0 ? "None" : t.length >= 3 && t[t.length - 1] - t[0] === t.length - 1 ? `${R[t[0]]}–${R[t[t.length - 1]]}` : t.map((i) => R[i]).join(", ");
+  return t.length === 7 ? "Every day" : t.length === 0 ? "None" : t.length >= 3 && t[t.length - 1] - t[0] === t.length - 1 ? `${U[t[0]]}–${U[t[t.length - 1]]}` : t.map((i) => U[i]).join(", ");
 }
-var It = Object.defineProperty, Bt = Object.getOwnPropertyDescriptor, _ = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? Bt(t, i) : t, n = e.length - 1, r; n >= 0; n--)
+var It = Object.defineProperty, Ft = Object.getOwnPropertyDescriptor, _ = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Ft(t, i) : t, n = e.length - 1, r; n >= 0; n--)
     (r = e[n]) && (a = (s ? r(t, i, a) : r(a)) || a);
   return s && a && It(t, i, a), a;
 };
 let u = class extends T {
   constructor() {
-    super(...arguments), this.narrow = !1, this._snapshot = null, this._tab = "plan", this._loading = !0, this._busy = !1, this._toast = null, this._dishSearch = "", this._dishFilter = "all", this._editingDish = null, this._isNewDish = !1, this._selectedDate = null, this._suggestions = [], this._includeOtherSlots = !1, this._swapTargetDate = "", this._customMealText = "", this._actualCustomText = "", this._bumpToTomorrow = !0, this._draftRules = [], this._draftTargets = {
+    super(...arguments), this.narrow = !1, this._snapshot = null, this._tab = "plan", this._loading = !0, this._busy = !1, this._toast = null, this._dishSearch = "", this._dishFilter = "all", this._editingDish = null, this._isNewDish = !1, this._selectedDate = null, this._suggestions = [], this._includeOtherSlots = !1, this._swapTargetDate = "", this._customMealText = "", this._actualCustomText = "", this._bumpToTomorrow = !0, this._takeawayAsUnplanned = !1, this._draftRules = [], this._draftTargets = {
       min_fish_per_week: 1,
       max_wildcards_per_week: 1,
       min_repeat_gap_days: 14
@@ -1160,7 +1160,7 @@ let u = class extends T {
   async _openDayModal(e) {
     this._selectedDate = e, this._includeOtherSlots = !1, this._swapTargetDate = "";
     const t = this._snapshot?.entries[e];
-    this._customMealText = t?.planned_custom_text ?? "", this._actualCustomText = t?.actual_custom_text ?? "", this._bumpToTomorrow = !0, await this._loadSuggestions(e, !1);
+    this._customMealText = t?.planned_custom_text ?? "", this._actualCustomText = t?.actual_custom_text ?? "", this._bumpToTomorrow = !0, this._takeawayAsUnplanned = !1, await this._loadSuggestions(e, !1);
   }
   async _loadSuggestions(e, t) {
     const i = await this.hass.callWS({
@@ -1226,6 +1226,22 @@ let u = class extends T {
     ));
   }
   // --- Dish CRUD ---
+  async _pickTakeawayForSelectedDay(e) {
+    this._selectedDate && (this._takeawayAsUnplanned ? (await this.hass.callWS({
+      type: "meal_planner/log_actual",
+      date: this._selectedDate,
+      status: "swapped",
+      actual_dish_id: e.id,
+      bump_planned_to_next_day: this._bumpToTomorrow
+    }), this._selectedDate = null, this._showToast(
+      this._bumpToTomorrow ? `Logged ${e.name} & bumped planned meal to tomorrow` : `Logged ${e.name}`
+    )) : (await this.hass.callWS({
+      type: "meal_planner/set_meal",
+      date: this._selectedDate,
+      dish_id: e.id,
+      locked: !0
+    }), this._selectedDate = null, this._showToast(`Planned ${e.name}`)));
+  }
   _openNewDishModal() {
     this._isNewDish = !0, this._editingDish = {
       id: "",
@@ -1233,6 +1249,7 @@ let u = class extends T {
       proteins: ["none"],
       starches: ["none"],
       drinks: [],
+      category: this._dishFilter === "takeaway" ? "takeaway" : "home",
       allowed_days: [1, 2, 3, 4],
       is_wildcard: !1,
       seasons: ["all"],
@@ -1246,6 +1263,7 @@ let u = class extends T {
       proteins: [...e.proteins],
       starches: [...e.starches],
       drinks: [...e.drinks ?? []],
+      category: e.category === "takeaway" ? "takeaway" : "home",
       allowed_days: [...e.allowed_days],
       seasons: [...e.seasons]
     };
@@ -1271,6 +1289,7 @@ let u = class extends T {
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,
       drinks: this._editingDish.drinks,
+      category: this._editingDish.category,
       allowed_days: this._editingDish.allowed_days,
       is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
@@ -1351,9 +1370,9 @@ let u = class extends T {
         ${this._loading || !this._snapshot ? l`<div class="empty">Loading Meal Planner...</div>` : this._tab === "plan" ? this._renderPlanTab() : this._tab === "dishes" ? this._renderDishesTab() : this._renderRulesTab()}
       </div>
 
-      ${this._selectedDate ? this._renderDayModal() : d}
-      ${this._editingDish ? this._renderDishModal() : d}
-      ${this._toast ? l`<div class="toast">${this._toast}</div>` : d}
+      ${this._selectedDate ? this._renderDayModal() : h}
+      ${this._editingDish ? this._renderDishModal() : h}
+      ${this._toast ? l`<div class="toast">${this._toast}</div>` : h}
     `;
   }
   _renderPlanTab() {
@@ -1384,7 +1403,7 @@ let u = class extends T {
               >
                 Sync Calendar
               </button>
-            ` : d}
+            ` : h}
       </div>
 
       ${e.dishes.length === 0 ? l`
@@ -1406,10 +1425,10 @@ let u = class extends T {
                 + Add Dish
               </button>
             </div>
-          ` : d}
+          ` : h}
 
       ${i.map((s, a) => {
-      const n = e.entries[s], r = this._entryDisplayTitle(n, t), c = this._entryDish(n, t), o = e.warnings[s] ?? [], { weekday: h, shortDate: g } = this._formatDateHeading(s), p = a === 0, y = n && n.status === "swapped" && n.planned_dish_id && n.planned_dish_id !== n.actual_dish_id ? t.get(n.planned_dish_id)?.name : null;
+      const n = e.entries[s], r = this._entryDisplayTitle(n, t), c = this._entryDish(n, t), o = e.warnings[s] ?? [], { weekday: d, shortDate: g } = this._formatDateHeading(s), p = a === 0, b = n && n.status === "swapped" && n.planned_dish_id && n.planned_dish_id !== n.actual_dish_id ? t.get(n.planned_dish_id)?.name : null;
       return l`
           <div
             class="card day-card ${p ? "today" : ""}"
@@ -1417,12 +1436,12 @@ let u = class extends T {
           >
             <div class="day-header">
               <div class="day-label">
-                <span>${h}, ${g}</span>
-                ${p ? l`<span class="chip chip-primary">Today</span>` : d}
-                ${n?.locked ? l`<span class="chip chip-muted">Locked</span>` : d}
+                <span>${d}, ${g}</span>
+                ${p ? l`<span class="chip chip-primary">Today</span>` : h}
+                ${n?.locked ? l`<span class="chip chip-muted">Locked</span>` : h}
               </div>
               <div class="chips">
-                ${n?.status === "eaten" ? l`<span class="chip chip-ok">Eaten</span>` : n?.status === "swapped" ? l`<span class="chip chip-ok">Swapped</span>` : n?.status === "skipped" ? l`<span class="chip chip-muted">Skipped</span>` : d}
+                ${n?.status === "eaten" ? l`<span class="chip chip-ok">Eaten</span>` : n?.status === "swapped" ? l`<span class="chip chip-ok">Swapped</span>` : n?.status === "skipped" ? l`<span class="chip chip-muted">Skipped</span>` : h}
               </div>
             </div>
 
@@ -1430,17 +1449,18 @@ let u = class extends T {
               ${r || "Tap to plan a meal"}
             </div>
 
-            ${y ? l`<div class="meal-sub">Originally planned: ${y}</div>` : d}
+            ${b ? l`<div class="meal-sub">Originally planned: ${b}</div>` : h}
 
             <div class="chips">
               ${c ? [
-        ...c.proteins.filter((b) => b !== "none").map((b) => l`<span class="chip">${b}</span>`),
-        ...c.starches.filter((b) => b !== "none").map((b) => l`<span class="chip">${b}</span>`),
+        ...c.category === "takeaway" ? [l`<span class="chip chip-primary">Takeaway / Out</span>`] : [],
+        ...c.proteins.filter((y) => y !== "none").map((y) => l`<span class="chip">${y}</span>`),
+        ...c.starches.filter((y) => y !== "none").map((y) => l`<span class="chip">${y}</span>`),
         ...(c.drinks ?? []).map(
-          (b) => l`<span class="chip">${b}</span>`
+          (y) => l`<span class="chip">${y}</span>`
         )
-      ] : d}
-              ${o.map((b) => l`<span class="chip chip-warn">⚠ ${b}</span>`)}
+      ] : h}
+              ${o.map((y) => l`<span class="chip chip-warn">⚠ ${y}</span>`)}
             </div>
           </div>
         `;
@@ -1448,7 +1468,7 @@ let u = class extends T {
     `;
   }
   _renderDishesTab() {
-    const e = this._snapshot, t = this._dishSearch.trim().toLowerCase(), i = e.dishes.filter((s) => !(this._dishFilter === "active" && !s.active || this._dishFilter === "resting" && s.active || t && !`${s.name} ${s.proteins.join(" ")} ${s.starches.join(" ")} ${(s.drinks ?? []).join(" ")} ${nt(s.allowed_days)} ${s.is_wildcard ? "wildcard" : ""}`.toLowerCase().includes(t)));
+    const e = this._snapshot, t = this._dishSearch.trim().toLowerCase(), i = e.dishes.filter((s) => !(this._dishFilter === "active" && (!s.active || s.category === "takeaway") || this._dishFilter === "resting" && (s.active || s.category === "takeaway") || this._dishFilter === "takeaway" && s.category !== "takeaway" || t && !`${s.name} ${s.category} ${s.proteins.join(" ")} ${s.starches.join(" ")} ${(s.drinks ?? []).join(" ")} ${nt(s.allowed_days)} ${s.is_wildcard ? "wildcard" : ""}`.toLowerCase().includes(t)));
     return l`
       <div class="search-row">
         <input
@@ -1465,44 +1485,45 @@ let u = class extends T {
       </div>
 
       <div class="action-bar">
-        ${["all", "active", "resting"].map(
+        ${["all", "active", "resting", "takeaway"].map(
       (s) => l`
             <button
               class="btn btn-sm ${this._dishFilter === s ? "btn-primary" : ""}"
               @click=${() => this._dishFilter = s}
             >
-              ${s === "all" ? "All" : s === "active" ? "Active" : "Resting"}
+              ${s === "all" ? "All" : s === "active" ? "Home Active" : s === "resting" ? "Resting" : "Takeaway / Out"}
             </button>
           `
     )}
       </div>
 
       ${i.length === 0 ? l`<div class="empty">No dishes match your filter.</div>` : i.map((s) => {
-      const a = s.stats?.days_since;
+      const a = s.stats?.days_since, n = s.category === "takeaway";
       return l`
               <div class="card dish-row ${s.active ? "" : "resting"}">
                 <div class="dish-info" style="cursor: pointer;" @click=${() => this._openEditDishModal(s)}>
                   <div class="meal-title" style="margin-bottom: 4px;">${s.name}</div>
                   <div class="chips">
-                    ${s.proteins.filter((n) => n !== "none").map((n) => l`<span class="chip">${n}</span>`)}
-                    ${s.starches.filter((n) => n !== "none").map((n) => l`<span class="chip">${n}</span>`)}
+                    ${n ? l`<span class="chip chip-primary">Takeaway / Out</span>` : h}
+                    ${s.proteins.filter((r) => r !== "none").map((r) => l`<span class="chip">${r}</span>`)}
+                    ${s.starches.filter((r) => r !== "none").map((r) => l`<span class="chip">${r}</span>`)}
                     ${(s.drinks ?? []).map(
-        (n) => l`<span class="chip">${n}</span>`
+        (r) => l`<span class="chip">${r}</span>`
       )}
-                    <span class="chip chip-muted">${nt(s.allowed_days)}</span>
-                    ${s.is_wildcard ? l`<span class="chip chip-muted">Wildcard</span>` : d}
-                    ${a != null ? l`<span class="chip chip-muted">${a}d ago</span>` : d}
+                    ${n ? h : l`<span class="chip chip-muted">${nt(s.allowed_days)}</span>`}
+                    ${s.is_wildcard ? l`<span class="chip chip-muted">Wildcard</span>` : h}
+                    ${a != null ? l`<span class="chip chip-muted">${a}d ago</span>` : h}
                   </div>
                 </div>
                 <label
                   class="switch"
                   title=${s.active ? "Active in rotation" : "Resting (mood off)"}
-                  @click=${(n) => n.stopPropagation()}
+                  @click=${(r) => r.stopPropagation()}
                 >
                   <input
                     type="checkbox"
                     .checked=${s.active}
-                    @change=${(n) => this._toggleDishActive(s, n.target.checked)}
+                    @change=${(r) => this._toggleDishActive(s, r.target.checked)}
                   />
                   <span class="slider"></span>
                 </label>
@@ -1642,7 +1663,7 @@ let u = class extends T {
               <button class="btn" ?disabled=${this._busy} @click=${() => this._syncCalendar()}>
                 Sync Now
               </button>
-            ` : d}
+            ` : h}
       </div>
 
       <div class="section-title">Recent History</div>
@@ -1660,8 +1681,8 @@ let u = class extends T {
   _renderDayModal() {
     const e = this._selectedDate, t = this._snapshot, i = t.entries[e], s = this._dishMap(), { weekday: a, shortDate: n } = this._formatDateHeading(e), r = this._entryDisplayTitle(i, s) || "Unplanned", c = [];
     for (let o = 0; o < t.horizon_days; o++) {
-      const h = this._addDays(t.today, o);
-      h !== e && c.push(h);
+      const d = this._addDays(t.today, o);
+      d !== e && c.push(d);
     }
     return l`
       <div class="backdrop" @click=${() => this._selectedDate = null}>
@@ -1712,7 +1733,7 @@ let u = class extends T {
                       <div>
                         <strong>${o.name}</strong>
                         <div class="chips" style="margin-top: 3px;">
-                          ${o.warnings.length === 0 ? l`<span class="chip chip-ok">Fits rules</span>` : o.warnings.map((h) => l`<span class="chip chip-warn">⚠ ${h}</span>`)}
+                          ${o.warnings.length === 0 ? l`<span class="chip chip-ok">Fits rules</span>` : o.warnings.map((d) => l`<span class="chip chip-warn">⚠ ${d}</span>`)}
                           ${o.days_since_last !== null ? l`<span class="chip chip-muted">${o.days_since_last}d ago</span>` : l`<span class="chip chip-muted">New</span>`}
                         </div>
                       </div>
@@ -1721,6 +1742,48 @@ let u = class extends T {
                   `
     )}
           </div>
+
+          <div class="section-title">Takeaway / Eating Out</div>
+          ${(() => {
+      const o = t.dishes.filter(
+        (d) => d.category === "takeaway" && d.active
+      );
+      return o.length ? l`
+              <div class="action-bar" style="margin-bottom: 8px; flex-direction: column; align-items: flex-start; gap: 4px;">
+                <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+                  <input
+                    type="checkbox"
+                    .checked=${this._takeawayAsUnplanned}
+                    @change=${(d) => this._takeawayAsUnplanned = d.target.checked}
+                  />
+                  Unplanned substitution (log instead of replacing plan)
+                </label>
+                ${this._takeawayAsUnplanned ? l`
+                      <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 6px; margin-left: 18px;">
+                        <input
+                          type="checkbox"
+                          .checked=${this._bumpToTomorrow}
+                          @change=${(d) => this._bumpToTomorrow = d.target.checked}
+                        />
+                        Bump planned meal (${r}) to tomorrow
+                      </label>
+                    ` : h}
+              </div>
+              <div class="chip-picker" style="margin-bottom: 12px;">
+                ${o.map(
+        (d) => l`
+                    <button
+                      class="pick-chip"
+                      style="text-transform: none;"
+                      @click=${() => this._pickTakeawayForSelectedDay(d)}
+                    >
+                      ${d.name}
+                    </button>
+                  `
+      )}
+              </div>
+            ` : l`<div class="meal-sub">No takeaway / eating out options yet. Add them in the Dishes tab.</div>`;
+    })()}
 
           <div class="section-title">Swap With Another Day</div>
           <div class="search-row">
@@ -1732,8 +1795,8 @@ let u = class extends T {
             >
               <option value="">Choose a day to swap with...</option>
               ${c.map((o) => {
-      const h = this._formatDateHeading(o), g = this._entryDisplayTitle(t.entries[o], s) || "Unplanned";
-      return l`<option value=${o}>${h.weekday} ${h.shortDate} — ${g}</option>`;
+      const d = this._formatDateHeading(o), g = this._entryDisplayTitle(t.entries[o], s) || "Unplanned";
+      return l`<option value=${o}>${d.weekday} ${d.shortDate} — ${g}</option>`;
     })}
             </select>
             <button
@@ -1814,6 +1877,26 @@ let u = class extends T {
           </div>
 
           <div class="field">
+            <label>Category</label>
+            <div class="chip-picker">
+              <button
+                class="pick-chip ${e.category !== "takeaway" ? "selected" : ""}"
+                style="text-transform: none;"
+                @click=${() => this._editingDish = { ...e, category: "home" }}
+              >
+                Home Cooked (in rotation)
+              </button>
+              <button
+                class="pick-chip ${e.category === "takeaway" ? "selected" : ""}"
+                style="text-transform: none;"
+                @click=${() => this._editingDish = { ...e, category: "takeaway" }}
+              >
+                Takeaway / Eating Out (manual only)
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
             <label>Protein / Meat (avoided back-to-back)</label>
             <div class="chip-picker">
               ${zt.map(
@@ -1871,64 +1954,66 @@ let u = class extends T {
             </div>
           </div>
 
-          <div class="field">
-            <label>Allowed Days</label>
-            <div class="chip-picker" style="margin-bottom: 8px;">
-              ${R.map(
+          ${e.category !== "takeaway" ? l`
+                <div class="field">
+                  <label>Allowed Days</label>
+                  <div class="chip-picker" style="margin-bottom: 8px;">
+                    ${U.map(
       (t, i) => l`
-                  <button
-                    class="pick-chip ${e.allowed_days.includes(i) ? "selected" : ""}"
-                    @click=${() => this._editingDish = {
+                        <button
+                          class="pick-chip ${e.allowed_days.includes(i) ? "selected" : ""}"
+                          @click=${() => this._editingDish = {
         ...e,
         allowed_days: this._toggleAllowedDay(e.allowed_days, i)
       }}
-                  >
-                    ${t}
-                  </button>
-                `
+                        >
+                          ${t}
+                        </button>
+                      `
     )}
-            </div>
-            <div class="action-bar" style="margin-bottom: 0;">
-              <button
-                class="btn btn-sm"
-                @click=${() => this._editingDish = { ...e, allowed_days: [1, 2, 3, 4] }}
-              >
-                Tue–Fri
-              </button>
-              <button
-                class="btn btn-sm"
-                @click=${() => this._editingDish = { ...e, allowed_days: [4, 5] }}
-              >
-                Fri–Sat
-              </button>
-              <button
-                class="btn btn-sm"
-                @click=${() => this._editingDish = { ...e, allowed_days: [6] }}
-              >
-                Sun
-              </button>
-              <button
-                class="btn btn-sm"
-                @click=${() => this._editingDish = { ...e, allowed_days: [0, 1, 2, 3, 4, 5, 6] }}
-              >
-                Every day
-              </button>
-            </div>
-          </div>
+                  </div>
+                  <div class="action-bar" style="margin-bottom: 0;">
+                    <button
+                      class="btn btn-sm"
+                      @click=${() => this._editingDish = { ...e, allowed_days: [1, 2, 3, 4] }}
+                    >
+                      Tue–Fri
+                    </button>
+                    <button
+                      class="btn btn-sm"
+                      @click=${() => this._editingDish = { ...e, allowed_days: [4, 5] }}
+                    >
+                      Fri–Sat
+                    </button>
+                    <button
+                      class="btn btn-sm"
+                      @click=${() => this._editingDish = { ...e, allowed_days: [6] }}
+                    >
+                      Sun
+                    </button>
+                    <button
+                      class="btn btn-sm"
+                      @click=${() => this._editingDish = { ...e, allowed_days: [0, 1, 2, 3, 4, 5, 6] }}
+                    >
+                      Every day
+                    </button>
+                  </div>
+                </div>
 
-          <div class="field">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
-              <input
-                type="checkbox"
-                .checked=${e.is_wildcard}
-                @change=${(t) => this._editingDish = {
+                <div class="field">
+                  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
+                    <input
+                      type="checkbox"
+                      .checked=${e.is_wildcard}
+                      @change=${(t) => this._editingDish = {
       ...e,
       is_wildcard: t.target.checked
     }}
-              />
-              Wildcard dish (e.g. Random / Cookbook — limited per week)
-            </label>
-          </div>
+                    />
+                    Wildcard dish (e.g. Random / Cookbook — limited per week)
+                  </label>
+                </div>
+              ` : h}
 
           <div class="field">
             <label>Notes (optional)</label>
@@ -2015,6 +2100,9 @@ _([
 _([
   m()
 ], u.prototype, "_bumpToTomorrow", 2);
+_([
+  m()
+], u.prototype, "_takeawayAsUnplanned", 2);
 _([
   m()
 ], u.prototype, "_draftRules", 2);

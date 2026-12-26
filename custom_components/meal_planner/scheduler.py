@@ -168,15 +168,21 @@ def _score_candidate(
 def _eligible_dishes_for_weekday(
     state: PlannerState, weekday: int, include_inactive: bool = False
 ) -> list[Dish]:
-    """Return dishes allowed on `weekday`, falling back to any active dish if none match."""
+    """Return home-cooked dishes allowed on `weekday`, falling back to any active home dish."""
     pool = [
         d
         for d in state.dishes.values()
-        if (include_inactive or d.active) and weekday in d.allowed_days
+        if d.category == "home"
+        and (include_inactive or d.active)
+        and weekday in d.allowed_days
     ]
     if pool:
         return pool
-    return [d for d in state.dishes.values() if include_inactive or d.active]
+    return [
+        d
+        for d in state.dishes.values()
+        if d.category == "home" and (include_inactive or d.active)
+    ]
 
 
 def suggest_swaps(
@@ -186,9 +192,11 @@ def suggest_swaps(
     include_other_slots: bool = False,
     limit: int = 20,
 ) -> list[SwapSuggestion]:
-    """Return ranked swap candidates for `target`."""
+    """Return ranked swap candidates for `target` (home-cooked dishes only)."""
     if include_other_slots:
-        candidates = [d for d in state.dishes.values() if d.active]
+        candidates = [
+            d for d in state.dishes.values() if d.category == "home" and d.active
+        ]
     else:
         candidates = _eligible_dishes_for_weekday(state, target.weekday())
 
