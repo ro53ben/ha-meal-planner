@@ -1286,6 +1286,21 @@ export class MealPlannerPanel extends LitElement {
             : nothing}
 
           <div class="field">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
+              <input
+                type="checkbox"
+                .checked=${dish.active}
+                @change=${(e: Event) =>
+                  (this._editingDish = {
+                    ...dish,
+                    active: (e.target as HTMLInputElement).checked,
+                  })}
+              />
+              Active (untick to pause/rest without deleting)
+            </label>
+          </div>
+
+          <div class="field">
             <label>Notes (optional)</label>
             <input
               class="input"

@@ -20,25 +20,26 @@ def _sample_state() -> PlannerState:
         # Light Monday
         Dish("light", "Light Tea", ["none"], ["none"], [0]),
         # Sunday roasts
-        Dish("roast_beef", "Beef", ["beef"], ["potatoes"], [6]),
-        Dish("roast_chicken", "Chicken", ["chicken"], ["potatoes"], [6]),
-        Dish("roast_pork", "Pork", ["pork"], ["potatoes"], [6]),
-        Dish("roast_lamb", "Lamb", ["lamb"], ["potatoes"], [6]),
+        Dish("roast_beef", "Beef", ["beef"], ["roast potatoes"], [6]),
+        Dish("roast_chicken", "Chicken", ["chicken"], ["roast potatoes"], [6]),
+        Dish("roast_pork", "Pork", ["pork"], ["roast potatoes"], [6]),
+        Dish("roast_lamb", "Lamb", ["lamb"], ["roast potatoes"], [6]),
         # Midweek (Tue-Fri)
-        Dish("nigella_chx", "Nigella Chicken", ["chicken"], ["potatoes"], [1, 2, 3, 4]),
+        Dish("nigella_chx", "Nigella Chicken", ["chicken"], ["roast potatoes"], [1, 2, 3, 4]),
         Dish("chx_pesto", "Chicken Pesto", ["chicken"], ["pasta"], [1, 2, 3, 4]),
         Dish("salmon", "Salmon", ["fish"], ["rice"], [1, 2, 3, 4]),
         Dish("fish_chips", "Fish & Chips", ["fish"], ["chips"], [1, 2, 3, 4]),
         Dish("pork_chips", "Pork Chop Chips", ["pork"], ["chips"], [1, 2, 3, 4]),
-        Dish("gammon", "Gammon", ["pork"], ["potatoes"], [1, 2, 3, 4]),
+        Dish("gammon", "Gammon", ["pork"], ["roast potatoes"], [1, 2, 3, 4]),
         Dish("chilli", "Chilli", ["beef"], ["rice"], [1, 2, 3, 4]),
         Dish("curry", "Curry", ["chicken"], ["rice"], [1, 2, 3, 4]),
-        Dish("sausages", "Sausages", ["pork"], ["potatoes"], [1, 2, 3, 4]),
+        Dish("sausages", "Sausages", ["pork"], ["mash"], [1, 2, 3, 4]),
         Dish("random", "Random", ["none"], ["none"], [1, 2, 3, 4], is_wildcard=True),
         # Weekend (Fri-Sat)
         Dish("steak_chips", "Steak & Chips", ["beef"], ["chips"], [4, 5]),
         Dish("lasagne", "Lasagne", ["beef"], ["pasta"], [4, 5]),
         Dish("ribs", "BBQ Ribs", ["pork"], ["chips"], [4, 5]),
+        Dish("cookbook", "Cookbook", ["none"], ["none"], [5], is_wildcard=True),
     ]
     for d in dishes:
         state.dishes[d.id] = d

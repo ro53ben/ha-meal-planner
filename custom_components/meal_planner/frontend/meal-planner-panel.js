@@ -1015,8 +1015,9 @@ const Ht = pt`
   "none"
 ], Wt = [
   "chips",
-  "potatoes",
+  "roast potatoes",
   "mash",
+  "croquettes",
   "pasta",
   "rice",
   "pastry",
@@ -2014,6 +2015,20 @@ let u = class extends T {
                   </label>
                 </div>
               ` : h}
+
+          <div class="field">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
+              <input
+                type="checkbox"
+                .checked=${e.active}
+                @change=${(t) => this._editingDish = {
+      ...e,
+      active: t.target.checked
+    }}
+              />
+              Active (untick to pause/rest without deleting)
+            </label>
+          </div>
 
           <div class="field">
             <label>Notes (optional)</label>

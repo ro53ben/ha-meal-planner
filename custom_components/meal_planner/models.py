@@ -316,8 +316,12 @@ def infer_dish_metadata(name: str, weekdays_seen: set[int] | None = None) -> Dis
     starches: list[str] = []
     if "chip" in lower:
         starches.append("chips")
-    if any(w in lower for w in ("potato", "mash", "cottage pie", "jacket", "roast")):
-        starches.append("potatoes")
+    if "croquette" in lower:
+        starches.append("croquettes")
+    if any(w in lower for w in ("mash", "cottage pie")):
+        starches.append("mash")
+    if any(w in lower for w in ("roast", "potato", "jacket")):
+        starches.append("roast potatoes")
     if any(w in lower for w in ("pasta", "spag", "lasagne", "pesto", "macaroni", "noodle")):
         starches.append("pasta")
     if any(w in lower for w in ("rice", "curry", "chilli", "risotto", "paella")):
