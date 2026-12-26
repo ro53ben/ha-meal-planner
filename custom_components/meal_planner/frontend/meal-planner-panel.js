@@ -1016,6 +1016,7 @@ const Ht = pt`
 ], Wt = [
   "chips",
   "roast potatoes",
+  "new potatoes",
   "mash",
   "croquettes",
   "pasta",

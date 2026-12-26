@@ -96,6 +96,7 @@ export const PROTEIN_OPTIONS = [
 export const STARCH_OPTIONS = [
   "chips",
   "roast potatoes",
+  "new potatoes",
   "mash",
   "croquettes",
   "pasta",
