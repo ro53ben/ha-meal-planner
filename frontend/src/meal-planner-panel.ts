@@ -307,7 +307,9 @@ export class MealPlannerPanel extends LitElement {
     });
     this._selectedDate = null;
     this._showToast(
-      this._bumpToTomorrow ? "Logged & bumped planned meal to tomorrow" : "Actual meal logged"
+      this._bumpToTomorrow
+        ? "Logged & bumped planned meal to next available day"
+        : "Actual meal logged"
     );
   }
 
@@ -326,7 +328,7 @@ export class MealPlannerPanel extends LitElement {
       this._selectedDate = null;
       this._showToast(
         this._bumpToTomorrow
-          ? `Logged ${dish.name} & bumped planned meal to tomorrow`
+          ? `Logged ${dish.name} & bumped planned meal to next available day`
           : `Logged ${dish.name}`
       );
     } else {
@@ -1032,7 +1034,7 @@ export class MealPlannerPanel extends LitElement {
                           @change=${(e: Event) =>
                             (this._bumpToTomorrow = (e.target as HTMLInputElement).checked)}
                         />
-                        Bump planned meal (${currentTitle}) to tomorrow
+                        Bump planned meal (${currentTitle}) to next available day
                       </label>
                     `
                   : nothing}
@@ -1103,7 +1105,7 @@ export class MealPlannerPanel extends LitElement {
               @change=${(e: Event) =>
                 (this._bumpToTomorrow = (e.target as HTMLInputElement).checked)}
             />
-            Bump planned meal (${currentTitle}) to tomorrow
+            Bump planned meal (${currentTitle}) to next available day
           </label>
 
           <div class="section-title">Or Set Custom Planned Meal</div>

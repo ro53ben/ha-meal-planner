@@ -9,6 +9,7 @@ from custom_components.meal_planner.models import Dish, PlanEntry, PlannerState
 from custom_components.meal_planner.scheduler import (
     check_entry_warnings,
     compute_dish_stats,
+    find_next_bump_date,
     generate_plan,
     suggest_swaps,
 )
@@ -130,6 +131,16 @@ class TestScheduler(unittest.TestCase):
 
         suggestions = suggest_swaps(state, date(2026, 12, 30), include_other_slots=True)
         self.assertNotIn("kfc", {s.dish_id for s in suggestions})
+
+    def test_bump_honours_allowed_days_and_skips_sunday_and_pinned_monday(self) -> None:
+        state = _sample_state()
+        # Lasagne is allowed Fri-Sat [4, 5]; bumping from Sat Dec 26 should skip Sun Dec 27 & Mon Dec 28
+        bumped = find_next_bump_date(state, date(2026, 12, 26), "lasagne")
+        self.assertEqual(bumped, date(2027, 1, 1))  # Next Friday
+
+        # Nigella Chicken is allowed Tue-Fri [1, 2, 3, 4]; bumping from Sat Dec 26 should skip Sun & Mon -> Tue Dec 29
+        bumped_midweek = find_next_bump_date(state, date(2026, 12, 26), "nigella_chx")
+        self.assertEqual(bumped_midweek, date(2026, 12, 29))  # Tuesday
 
     def test_compute_dish_stats_uses_actual_history(self) -> None:
         state = _sample_state()

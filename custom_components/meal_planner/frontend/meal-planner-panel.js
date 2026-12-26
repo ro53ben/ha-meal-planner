@@ -1226,7 +1226,7 @@ let u = class extends T {
       actual_custom_text: this._actualCustomText.trim(),
       bump_planned_to_next_day: this._bumpToTomorrow
     }), this._selectedDate = null, this._showToast(
-      this._bumpToTomorrow ? "Logged & bumped planned meal to tomorrow" : "Actual meal logged"
+      this._bumpToTomorrow ? "Logged & bumped planned meal to next available day" : "Actual meal logged"
     ));
   }
   // --- Dish CRUD ---
@@ -1238,7 +1238,7 @@ let u = class extends T {
       actual_dish_id: e.id,
       bump_planned_to_next_day: this._bumpToTomorrow
     }), this._selectedDate = null, this._showToast(
-      this._bumpToTomorrow ? `Logged ${e.name} & bumped planned meal to tomorrow` : `Logged ${e.name}`
+      this._bumpToTomorrow ? `Logged ${e.name} & bumped planned meal to next available day` : `Logged ${e.name}`
     )) : (await this.hass.callWS({
       type: "meal_planner/set_meal",
       date: this._selectedDate,
@@ -1781,7 +1781,7 @@ let u = class extends T {
                           .checked=${this._bumpToTomorrow}
                           @change=${(d) => this._bumpToTomorrow = d.target.checked}
                         />
-                        Bump planned meal (${r}) to tomorrow
+                        Bump planned meal (${r}) to next available day
                       </label>
                     ` : h}
               </div>
@@ -1847,7 +1847,7 @@ let u = class extends T {
               .checked=${this._bumpToTomorrow}
               @change=${(o) => this._bumpToTomorrow = o.target.checked}
             />
-            Bump planned meal (${r}) to tomorrow
+            Bump planned meal (${r}) to next available day
           </label>
 
           <div class="section-title">Or Set Custom Planned Meal</div>

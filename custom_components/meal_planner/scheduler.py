@@ -285,6 +285,43 @@ def generate_plan(
     return modified
 
 
+def find_next_bump_date(
+    state: PlannerState,
+    from_date: date,
+    dish_id: str | None,
+    max_lookahead_days: int = 14,
+) -> date:
+    """Find the next suitable date after `from_date` to bump a displaced meal to.
+
+    Honours the dish's `allowed_days`, avoids overwriting a day pinned to a different
+    dish, and prefers unlocked days.
+    """
+    dish = state.dishes.get(dish_id) if dish_id else None
+    allowed = set(dish.allowed_days) if dish else set(range(7))
+
+    fallback_allowed: date | None = None
+    for offset in range(1, max_lookahead_days + 1):
+        candidate = from_date + timedelta(days=offset)
+        wd = candidate.weekday()
+        if wd not in allowed:
+            continue
+
+        rule = state.day_rules.get(wd)
+        if rule and rule.pinned_dish_id and rule.pinned_dish_id != dish_id:
+            continue
+
+        if fallback_allowed is None:
+            fallback_allowed = candidate
+
+        existing = state.entries.get(_iso(candidate))
+        if existing is None or (
+            not existing.locked and existing.status not in ("eaten", "swapped")
+        ):
+            return candidate
+
+    return fallback_allowed or (from_date + timedelta(days=1))
+
+
 def compute_dish_stats(
     state: PlannerState, reference_date: date
 ) -> dict[str, dict[str, int | str | None]]:

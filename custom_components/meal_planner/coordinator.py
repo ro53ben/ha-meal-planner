@@ -25,6 +25,7 @@ from .reminder import WeeklyReviewReminder
 from .scheduler import (
     check_entry_warnings,
     compute_dish_stats,
+    find_next_bump_date,
     generate_plan,
     suggest_swaps,
 )
@@ -281,7 +282,10 @@ class MealPlannerCoordinator:
         self.state.entries[iso_date] = entry
 
         if bump_planned_to_next_day and (prev_planned_dish_id or prev_planned_custom):
-            next_iso = (date.fromisoformat(iso_date) + timedelta(days=1)).isoformat()
+            target_date = find_next_bump_date(
+                self.state, date.fromisoformat(iso_date), prev_planned_dish_id
+            )
+            next_iso = target_date.isoformat()
             next_entry = self.state.entries.get(next_iso) or PlanEntry(date=next_iso)
             next_entry.planned_dish_id = prev_planned_dish_id
             next_entry.planned_custom_text = prev_planned_custom
