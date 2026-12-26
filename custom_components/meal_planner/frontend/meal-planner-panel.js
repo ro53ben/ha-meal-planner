@@ -1017,6 +1017,7 @@ const Ht = pt`
   "chips",
   "roast potatoes",
   "new potatoes",
+  "potato slices",
   "mash",
   "croquettes",
   "pasta",
