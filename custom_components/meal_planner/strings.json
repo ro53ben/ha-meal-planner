@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Meal Planner",
+        "description": "Configure optional calendar sync and weekly review reminders. You can change any of these later in Options.",
+        "data": {
+          "calendar_entity": "Target calendar to sync meals to (optional)",
+          "event_start_time": "Calendar event start time",
+          "event_end_time": "Calendar event end time",
+          "horizon_days": "Planning horizon (days ahead)",
+          "reminder_enabled": "Enable weekly menu review reminder",
+          "reminder_day": "Review reminder day",
+          "reminder_time": "Review reminder time",
+          "reminder_snooze_minutes": "Snooze duration (minutes)",
+          "reminder_notify_services": "Mobile devices to notify"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Meal Planner is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meal Planner Options",
+        "description": "Update calendar sync settings and weekly review reminders.",
+        "data": {
+          "calendar_entity": "Target calendar to sync meals to (optional)",
+          "event_start_time": "Calendar event start time",
+          "event_end_time": "Calendar event end time",
+          "horizon_days": "Planning horizon (days ahead)",
+          "reminder_enabled": "Enable weekly menu review reminder",
+          "reminder_day": "Review reminder day",
+          "reminder_time": "Review reminder time",
+          "reminder_snooze_minutes": "Snooze duration (minutes)",
+          "reminder_notify_services": "Mobile devices to notify"
+        }
+      }
+    }
+  }
+}

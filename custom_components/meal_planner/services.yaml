@@ -1,0 +1,121 @@
+generate_plan:
+  name: Generate meal plan
+  description: Auto-populate unlocked days respecting weekday slot rules and no back-to-back protein/starch constraints.
+  fields:
+    start_date:
+      name: Start date
+      description: ISO date (YYYY-MM-DD). Defaults to today.
+      example: "2026-12-28"
+      selector:
+        text:
+    days:
+      name: Number of days
+      description: Days to generate (defaults to configured horizon).
+      example: 14
+      selector:
+        number:
+          min: 1
+          max: 35
+    overwrite_unlocked:
+      name: Overwrite unlocked days
+      description: Re-roll unlocked planned days instead of only filling blanks.
+      default: true
+      selector:
+        boolean:
+
+set_meal:
+  name: Set planned meal
+  description: Assign a dish or custom meal text to a specific date and sync to calendar.
+  fields:
+    date:
+      name: Date
+      required: true
+      example: "2026-12-28"
+      selector:
+        text:
+    dish_id:
+      name: Dish ID
+      selector:
+        text:
+    custom_text:
+      name: Custom meal text
+      example: "Takeaway"
+      selector:
+        text:
+    locked:
+      name: Lock day
+      default: true
+      selector:
+        boolean:
+    clear:
+      name: Clear day
+      default: false
+      selector:
+        boolean:
+
+log_actual:
+  name: Log actual meal
+  description: Record what was actually eaten on a date and optionally bump the planned meal to tomorrow.
+  fields:
+    date:
+      name: Date
+      required: true
+      example: "2026-12-28"
+      selector:
+        text:
+    status:
+      name: Status
+      default: eaten
+      selector:
+        select:
+          options:
+            - eaten
+            - swapped
+            - skipped
+            - planned
+    actual_dish_id:
+      name: Actual dish ID
+      selector:
+        text:
+    actual_custom_text:
+      name: Actual meal text
+      example: "Fish & Chips from chippy"
+      selector:
+        text:
+    bump_planned_to_next_day:
+      name: Bump planned meal to tomorrow
+      default: false
+      selector:
+        boolean:
+
+sync_calendar:
+  name: Sync to calendar
+  description: Push the active meal plan horizon to the configured calendar entity.
+
+import_from_calendar:
+  name: Import dishes from calendar
+  description: Scan an existing Home Assistant calendar (e.g. a legacy Menu calendar) to seed the Dish Library.
+  fields:
+    source_calendar_entity:
+      name: Source calendar
+      required: true
+      example: "calendar.new_menu"
+      selector:
+        entity:
+          domain: calendar
+    days:
+      name: Days to scan
+      default: 35
+      selector:
+        number:
+          min: 7
+          max: 90
+    import_schedule:
+      name: Also import upcoming dates
+      default: false
+      selector:
+        boolean:
+
+send_review_reminder:
+  name: Send review reminder now
+  description: Immediately send the weekly menu review notification with Snooze and Looks Good actions.
