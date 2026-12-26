@@ -81,6 +81,7 @@ def ws_subscribe(
         vol.Optional("drinks", default=[]): [str],
         vol.Optional("category", default="home"): vol.In(["home", "takeaway"]),
         vol.Optional("allowed_days", default=[1, 2, 3, 4]): [int],
+        vol.Optional("allow_bank_holidays", default=True): bool,
         vol.Optional("is_wildcard", default=False): bool,
         vol.Optional("seasons", default=["all"]): [str],
         vol.Optional("active", default=True): bool,

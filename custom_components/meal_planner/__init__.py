@@ -68,12 +68,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload reminder schedule when options change."""
+    """Reload reminder schedule and holiday cache when options change."""
     coordinator: MealPlannerCoordinator | None = hass.data.get(DOMAIN, {}).get(
         "coordinator"
     )
     if coordinator:
+        await coordinator.async_refresh_holidays()
         coordinator.reminder.start()
+        coordinator._notify_listeners()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

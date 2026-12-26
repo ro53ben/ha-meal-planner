@@ -6,6 +6,7 @@
         "description": "Configure optional calendar sync and weekly review reminders. You can change any of these later in Options.",
         "data": {
           "calendar_entity": "Target calendar to sync meals to (optional)",
+          "holiday_calendar_entity": "Bank / public holidays calendar (optional)",
           "event_start_time": "Calendar event start time",
           "event_end_time": "Calendar event end time",
           "horizon_days": "Planning horizon (days ahead)",
@@ -28,6 +29,7 @@
         "description": "Update calendar sync settings and weekly review reminders.",
         "data": {
           "calendar_entity": "Target calendar to sync meals to (optional)",
+          "holiday_calendar_entity": "Bank / public holidays calendar (optional)",
           "event_start_time": "Calendar event start time",
           "event_end_time": "Calendar event end time",
           "horizon_days": "Planning horizon (days ahead)",

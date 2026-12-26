@@ -42,6 +42,7 @@ class Dish:
     proteins: list[str] = field(default_factory=list)
     starches: list[str] = field(default_factory=list)
     allowed_days: list[int] = field(default_factory=lambda: [1, 2, 3, 4])
+    allow_bank_holidays: bool = True
     is_wildcard: bool = False
     drinks: list[str] = field(default_factory=list)
     category: str = "home"  # home | takeaway
@@ -66,6 +67,7 @@ class Dish:
             "drinks": list(self.drinks),
             "category": self.category,
             "allowed_days": sorted({int(d) for d in self.allowed_days if 0 <= int(d) <= 6}),
+            "allow_bank_holidays": self.allow_bank_holidays,
             "is_wildcard": self.is_wildcard,
             "seasons": list(self.seasons),
             "active": self.active,
@@ -92,6 +94,12 @@ class Dish:
         raw_cat = str(data.get("category", "home")).lower()
         category = "takeaway" if raw_cat == "takeaway" else "home"
 
+        if "allow_bank_holidays" in data and data["allow_bank_holidays"] is not None:
+            allow_bh = bool(data["allow_bank_holidays"])
+        else:
+            # Monday-only dishes (e.g. Light Tea) default off for Bank Holidays; others default on
+            allow_bh = allowed_days != [0]
+
         return cls(
             id=str(data.get("id") or new_id()),
             name=str(data["name"]).strip(),
@@ -100,6 +108,7 @@ class Dish:
             drinks=[str(x).strip() for x in data.get("drinks", []) if str(x).strip()],
             category=category,
             allowed_days=allowed_days,
+            allow_bank_holidays=allow_bh,
             is_wildcard=is_wildcard,
             seasons=[str(x).lower() for x in data.get("seasons", ["all"]) if x] or ["all"],
             active=bool(data.get("active", True)),

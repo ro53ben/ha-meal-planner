@@ -14,6 +14,7 @@ from .const import (
     CONF_CALENDAR_ENTITY,
     CONF_EVENT_END_TIME,
     CONF_EVENT_START_TIME,
+    CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_HORIZON_DAYS,
     CONF_REMINDER_DAY,
     CONF_REMINDER_ENABLED,
@@ -61,6 +62,7 @@ def _build_schema(hass, defaults: dict[str, Any]) -> vol.Schema:
     ]
 
     cal_default = defaults.get(CONF_CALENDAR_ENTITY) or ""
+    holiday_cal_default = defaults.get(CONF_HOLIDAY_CALENDAR_ENTITY) or ""
     notify_default = defaults.get(CONF_REMINDER_NOTIFY_SERVICES, [])
     if isinstance(notify_default, str):
         notify_default = [s.strip() for s in notify_default.split(",") if s.strip()]
@@ -75,6 +77,12 @@ def _build_schema(hass, defaults: dict[str, Any]) -> vol.Schema:
         vol.Optional(
             CONF_CALENDAR_ENTITY,
             description={"suggested_value": cal_default},
+        ): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="calendar")
+        ),
+        vol.Optional(
+            CONF_HOLIDAY_CALENDAR_ENTITY,
+            description={"suggested_value": holiday_cal_default},
         ): selector.EntitySelector(
             selector.EntitySelectorConfig(domain="calendar")
         ),
@@ -149,6 +157,7 @@ def _build_schema(hass, defaults: dict[str, Any]) -> vol.Schema:
 def _clean_user_input(user_input: dict[str, Any]) -> dict[str, Any]:
     return {
         CONF_CALENDAR_ENTITY: user_input.get(CONF_CALENDAR_ENTITY) or "",
+        CONF_HOLIDAY_CALENDAR_ENTITY: user_input.get(CONF_HOLIDAY_CALENDAR_ENTITY) or "",
         CONF_EVENT_START_TIME: _normalize_hhmm(
             user_input.get(CONF_EVENT_START_TIME), DEFAULT_EVENT_START_TIME
         ),

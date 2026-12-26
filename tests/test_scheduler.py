@@ -142,6 +142,22 @@ class TestScheduler(unittest.TestCase):
         bumped_midweek = find_next_bump_date(state, date(2026, 12, 26), "nigella_chx")
         self.assertEqual(bumped_midweek, date(2026, 12, 29))  # Tuesday
 
+    def test_bank_holiday_skips_monday_pin_and_uses_bank_holiday_dishes(self) -> None:
+        state = _sample_state()
+        state.dishes["light"].allow_bank_holidays = False
+        # Mon Dec 28 is a UK Bank Holiday (Boxing Day substitute)
+        holidays = {"2026-12-28"}
+        generate_plan(state, date(2026, 12, 28), days=1, holiday_dates=holidays, seed=5)
+        chosen = state.dishes[state.entries["2026-12-28"].planned_dish_id]
+        self.assertNotEqual(chosen.id, "light")
+        self.assertTrue(chosen.allow_bank_holidays)
+
+        # Bumping a dish with allow_bank_holidays=True from Sat Dec 26 can land on Mon Dec 28 Bank Holiday
+        bumped = find_next_bump_date(
+            state, date(2026, 12, 26), "nigella_chx", holiday_dates=holidays
+        )
+        self.assertEqual(bumped, date(2026, 12, 28))
+
     def test_compute_dish_stats_uses_actual_history(self) -> None:
         state = _sample_state()
         state.entries["2026-12-20"] = PlanEntry(

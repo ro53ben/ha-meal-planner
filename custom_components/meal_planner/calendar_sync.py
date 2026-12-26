@@ -337,3 +337,60 @@ async def async_import_from_calendar(
         "dishes_existing": skipped_dishes,
         "entries_imported": imported_entries,
     }
+
+
+async def async_get_holiday_map(
+    hass: HomeAssistant,
+    holiday_calendar_entity_id: str,
+    start_date: date,
+    days: int,
+) -> dict[str, str]:
+    """Fetch bank/public holidays from a Home Assistant calendar entity as {YYYY-MM-DD: summary}."""
+    if not holiday_calendar_entity_id:
+        return {}
+
+    tz = dt_util.get_default_time_zone()
+    start_dt = datetime.combine(start_date, time(0, 0), tzinfo=tz)
+    end_dt = datetime.combine(
+        start_date + timedelta(days=days), time(23, 59, 59), tzinfo=tz
+    )
+    try:
+        response = await hass.services.async_call(
+            "calendar",
+            "get_events",
+            {
+                "entity_id": holiday_calendar_entity_id,
+                "start_date_time": start_dt.isoformat(),
+                "end_date_time": end_dt.isoformat(),
+            },
+            blocking=True,
+            return_response=True,
+        )
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning(
+            "Failed reading holidays from %s: %s", holiday_calendar_entity_id, err
+        )
+        return {}
+
+    events = (response or {}).get(holiday_calendar_entity_id, {}).get("events", [])
+    holidays: dict[str, str] = {}
+    for ev in events:
+        summary = (ev.get("summary") or "Bank Holiday").strip()
+        start_raw = ev.get("start")
+        end_raw = ev.get("end")
+        if not start_raw:
+            continue
+        try:
+            d_start = date.fromisoformat(str(start_raw)[:10])
+            # All-day events have exclusive end date; timed events cover start day
+            if end_raw and len(str(start_raw)) == 10 and len(str(end_raw)) == 10:
+                d_end = date.fromisoformat(str(end_raw)[:10])
+                cur = d_start
+                while cur < d_end:
+                    holidays[cur.isoformat()] = summary
+                    cur += timedelta(days=1)
+            else:
+                holidays[d_start.isoformat()] = summary
+        except ValueError:
+            continue
+    return holidays

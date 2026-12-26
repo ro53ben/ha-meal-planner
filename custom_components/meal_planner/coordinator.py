@@ -10,11 +10,16 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
-from .calendar_sync import async_import_from_calendar, async_sync_to_calendar
+from .calendar_sync import (
+    async_get_holiday_map,
+    async_import_from_calendar,
+    async_sync_to_calendar,
+)
 from .const import (
     CONF_CALENDAR_ENTITY,
     CONF_EVENT_END_TIME,
     CONF_EVENT_START_TIME,
+    CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_HORIZON_DAYS,
     DEFAULT_EVENT_END_TIME,
     DEFAULT_EVENT_START_TIME,
@@ -44,6 +49,7 @@ class MealPlannerCoordinator:
         self.state = PlannerState()
         self.reminder = WeeklyReviewReminder(hass, self)
         self._listeners: list[Callable[[], None]] = []
+        self._holidays: dict[str, str] = {}
 
     @property
     def options(self) -> dict[str, Any]:
@@ -53,7 +59,24 @@ class MealPlannerCoordinator:
     async def async_initialize(self) -> None:
         """Load state from .storage and start reminder scheduler."""
         self.state = await self.store.async_load()
+        await self.async_refresh_holidays()
         self.reminder.start()
+
+    async def async_refresh_holidays(self) -> dict[str, str]:
+        """Refresh bank/public holidays from the configured holiday calendar entity."""
+        holiday_cal = self.options.get(CONF_HOLIDAY_CALENDAR_ENTITY) or ""
+        if not holiday_cal:
+            self._holidays = {}
+            return self._holidays
+        today = dt_util.now().date()
+        horizon = int(self.options.get(CONF_HORIZON_DAYS, DEFAULT_HORIZON_DAYS))
+        self._holidays = await async_get_holiday_map(
+            self.hass,
+            holiday_cal,
+            today - timedelta(days=7),
+            horizon + 28,
+        )
+        return self._holidays
 
     def async_shutdown(self) -> None:
         """Stop timers and clear listeners."""
@@ -116,8 +139,10 @@ class MealPlannerCoordinator:
                 k: v.to_dict() for k, v in sorted(self.state.entries.items())
             },
             "warnings": warnings,
+            "holidays": dict(self._holidays),
             "settings": {
                 "calendar_entity": self.options.get(CONF_CALENDAR_ENTITY) or "",
+                "holiday_calendar_entity": self.options.get(CONF_HOLIDAY_CALENDAR_ENTITY) or "",
                 "event_start_time": self.options.get(
                     CONF_EVENT_START_TIME, DEFAULT_EVENT_START_TIME
                 ),
@@ -182,10 +207,15 @@ class MealPlannerCoordinator:
         *,
         overwrite_unlocked: bool = True,
     ) -> list[str]:
+        await self.async_refresh_holidays()
         start = start_date or dt_util.now().date()
         span = days or int(self.options.get(CONF_HORIZON_DAYS, DEFAULT_HORIZON_DAYS))
         modified = generate_plan(
-            self.state, start, span, overwrite_unlocked=overwrite_unlocked
+            self.state,
+            start,
+            span,
+            overwrite_unlocked=overwrite_unlocked,
+            holiday_dates=set(self._holidays.keys()),
         )
         await self._async_commit(sync_calendar=bool(modified))
         return modified
@@ -282,8 +312,12 @@ class MealPlannerCoordinator:
         self.state.entries[iso_date] = entry
 
         if bump_planned_to_next_day and (prev_planned_dish_id or prev_planned_custom):
+            await self.async_refresh_holidays()
             target_date = find_next_bump_date(
-                self.state, date.fromisoformat(iso_date), prev_planned_dish_id
+                self.state,
+                date.fromisoformat(iso_date),
+                prev_planned_dish_id,
+                holiday_dates=set(self._holidays.keys()),
             )
             next_iso = target_date.isoformat()
             next_entry = self.state.entries.get(next_iso) or PlanEntry(date=next_iso)
@@ -305,7 +339,10 @@ class MealPlannerCoordinator:
     ) -> list[dict[str, Any]]:
         target = date.fromisoformat(iso_date)
         suggestions = suggest_swaps(
-            self.state, target, include_other_slots=include_other_slots
+            self.state,
+            target,
+            include_other_slots=include_other_slots,
+            holiday_dates=set(self._holidays.keys()),
         )
         return [
             {

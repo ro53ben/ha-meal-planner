@@ -24,6 +24,7 @@ export interface Dish {
   drinks: string[];
   category: "home" | "takeaway";
   allowed_days: number[];
+  allow_bank_holidays: boolean;
   is_wildcard: boolean;
   seasons: string[];
   active: boolean;
@@ -55,6 +56,7 @@ export interface PlanEntry {
 
 export interface PlannerSettings {
   calendar_entity: string;
+  holiday_calendar_entity: string;
   event_start_time: string;
   event_end_time: string;
   last_calendar_sync: string | null;
@@ -69,6 +71,7 @@ export interface PlannerSnapshot {
   weekly_targets: WeeklyTargets;
   entries: Record<string, PlanEntry>;
   warnings: Record<string, string[]>;
+  holidays: Record<string, string>;
   settings: PlannerSettings;
 }
 

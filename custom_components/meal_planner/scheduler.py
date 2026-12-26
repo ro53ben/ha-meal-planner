@@ -165,17 +165,32 @@ def _score_candidate(
     return score, warnings, days_since
 
 
-def _eligible_dishes_for_weekday(
-    state: PlannerState, weekday: int, include_inactive: bool = False
+def _eligible_dishes_for_date(
+    state: PlannerState,
+    target: date,
+    *,
+    holiday_dates: set[str] | None = None,
+    include_inactive: bool = False,
 ) -> list[Dish]:
-    """Return home-cooked dishes allowed on `weekday`, falling back to any active home dish."""
-    pool = [
-        d
-        for d in state.dishes.values()
-        if d.category == "home"
-        and (include_inactive or d.active)
-        and weekday in d.allowed_days
-    ]
+    """Return home-cooked dishes allowed on `target` (honouring Bank Holidays)."""
+    is_holiday = bool(holiday_dates and _iso(target) in holiday_dates)
+    if is_holiday:
+        pool = [
+            d
+            for d in state.dishes.values()
+            if d.category == "home"
+            and (include_inactive or d.active)
+            and d.allow_bank_holidays
+        ]
+    else:
+        weekday = target.weekday()
+        pool = [
+            d
+            for d in state.dishes.values()
+            if d.category == "home"
+            and (include_inactive or d.active)
+            and weekday in d.allowed_days
+        ]
     if pool:
         return pool
     return [
@@ -190,6 +205,7 @@ def suggest_swaps(
     target: date,
     *,
     include_other_slots: bool = False,
+    holiday_dates: set[str] | None = None,
     limit: int = 20,
 ) -> list[SwapSuggestion]:
     """Return ranked swap candidates for `target` (home-cooked dishes only)."""
@@ -198,7 +214,9 @@ def suggest_swaps(
             d for d in state.dishes.values() if d.category == "home" and d.active
         ]
     else:
-        candidates = _eligible_dishes_for_weekday(state, target.weekday())
+        candidates = _eligible_dishes_for_date(
+            state, target, holiday_dates=holiday_dates
+        )
 
     current = _dish_for_date(state, target)
     results: list[SwapSuggestion] = []
@@ -225,6 +243,7 @@ def generate_plan(
     days: int,
     *,
     overwrite_unlocked: bool = True,
+    holiday_dates: set[str] | None = None,
     seed: int | None = None,
 ) -> list[str]:
     """Populate `state.entries` for `days` starting at `start_date`.
@@ -249,16 +268,20 @@ def generate_plan(
             ):
                 continue
 
+        is_holiday = bool(holiday_dates and iso in holiday_dates)
         rule = state.day_rules.get(target.weekday())
         chosen_id: str | None = None
 
-        if rule and rule.pinned_dish_id and rule.pinned_dish_id in state.dishes:
+        # On a Bank Holiday, skip normal weekday pins (e.g. Monday Light Tea)
+        if not is_holiday and rule and rule.pinned_dish_id and rule.pinned_dish_id in state.dishes:
             pinned = state.dishes[rule.pinned_dish_id]
             if pinned.active:
                 chosen_id = pinned.id
 
         if chosen_id is None:
-            candidates = _eligible_dishes_for_weekday(state, target.weekday())
+            candidates = _eligible_dishes_for_date(
+                state, target, holiday_dates=holiday_dates
+            )
             if not candidates:
                 continue
 
@@ -289,12 +312,14 @@ def find_next_bump_date(
     state: PlannerState,
     from_date: date,
     dish_id: str | None,
+    *,
+    holiday_dates: set[str] | None = None,
     max_lookahead_days: int = 14,
 ) -> date:
     """Find the next suitable date after `from_date` to bump a displaced meal to.
 
-    Honours the dish's `allowed_days`, avoids overwriting a day pinned to a different
-    dish, and prefers unlocked days.
+    Honours the dish's `allowed_days` (and `allow_bank_holidays` on Bank Holidays),
+    avoids overwriting a day pinned to a different dish, and prefers unlocked days.
     """
     dish = state.dishes.get(dish_id) if dish_id else None
     allowed = set(dish.allowed_days) if dish else set(range(7))
@@ -302,18 +327,24 @@ def find_next_bump_date(
     fallback_allowed: date | None = None
     for offset in range(1, max_lookahead_days + 1):
         candidate = from_date + timedelta(days=offset)
+        iso = _iso(candidate)
         wd = candidate.weekday()
-        if wd not in allowed:
-            continue
+        is_holiday = bool(holiday_dates and iso in holiday_dates)
 
-        rule = state.day_rules.get(wd)
-        if rule and rule.pinned_dish_id and rule.pinned_dish_id != dish_id:
-            continue
+        if is_holiday:
+            if dish and not dish.allow_bank_holidays:
+                continue
+        else:
+            if wd not in allowed:
+                continue
+            rule = state.day_rules.get(wd)
+            if rule and rule.pinned_dish_id and rule.pinned_dish_id != dish_id:
+                continue
 
         if fallback_allowed is None:
             fallback_allowed = candidate
 
-        existing = state.entries.get(_iso(candidate))
+        existing = state.entries.get(iso)
         if existing is None or (
             not existing.locked and existing.status not in ("eaten", "swapped")
         ):

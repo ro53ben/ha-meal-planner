@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "meal_planner"
-VERSION = "0.4.6"
+VERSION = "0.5.0"
 
 STORAGE_KEY = f"{DOMAIN}.storage"
 STORAGE_VERSION = 1
@@ -16,6 +16,7 @@ FRONTEND_BUNDLE = "meal-planner-panel.js"
 
 # Config / Options keys
 CONF_CALENDAR_ENTITY = "calendar_entity"
+CONF_HOLIDAY_CALENDAR_ENTITY = "holiday_calendar_entity"
 CONF_EVENT_START_TIME = "event_start_time"
 CONF_EVENT_END_TIME = "event_end_time"
 CONF_HORIZON_DAYS = "horizon_days"

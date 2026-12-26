@@ -353,6 +353,7 @@ export class MealPlannerPanel extends LitElement {
       drinks: [],
       category: this._dishFilter === "takeaway" ? "takeaway" : "home",
       allowed_days: [1, 2, 3, 4],
+      allow_bank_holidays: true,
       is_wildcard: false,
       seasons: ["all"],
       active: true,
@@ -369,6 +370,7 @@ export class MealPlannerPanel extends LitElement {
       drinks: [...(dish.drinks ?? [])],
       category: dish.category === "takeaway" ? "takeaway" : "home",
       allowed_days: [...dish.allowed_days],
+      allow_bank_holidays: dish.allow_bank_holidays ?? true,
       seasons: [...dish.seasons],
     };
   }
@@ -408,6 +410,7 @@ export class MealPlannerPanel extends LitElement {
       drinks: this._editingDish.drinks,
       category: this._editingDish.category,
       allowed_days: this._editingDish.allowed_days,
+      allow_bank_holidays: this._editingDish.allow_bank_holidays,
       is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
       active: this._editingDish.active,
@@ -600,6 +603,7 @@ export class MealPlannerPanel extends LitElement {
         const warnings = snap.warnings[iso] ?? [];
         const { weekday, shortDate } = this._formatDateHeading(iso);
         const isToday = idx === 0;
+        const holidayName = snap.holidays?.[iso] ?? null;
         const plannedDiff =
           entry &&
           entry.status === "swapped" &&
@@ -617,6 +621,7 @@ export class MealPlannerPanel extends LitElement {
               <div class="day-label">
                 <span>${weekday}, ${shortDate}</span>
                 ${isToday ? html`<span class="chip chip-primary">Today</span>` : nothing}
+                ${holidayName ? html`<span class="chip chip-ok">Bank Hol: ${holidayName}</span>` : nothing}
                 ${entry?.locked ? html`<span class="chip chip-muted">Locked</span>` : nothing}
               </div>
               <div class="chips">
@@ -733,6 +738,9 @@ export class MealPlannerPanel extends LitElement {
                     )}
                     ${!isTakeaway
                       ? html`<span class="chip chip-muted">${formatAllowedDays(dish.allowed_days)}</span>`
+                      : nothing}
+                    ${!isTakeaway && dish.allow_bank_holidays
+                      ? html`<span class="chip chip-muted">Bank Hol</span>`
                       : nothing}
                     ${dish.is_wildcard ? html`<span class="chip chip-muted">Wildcard</span>` : nothing}
                     ${daysSince !== null && daysSince !== undefined
@@ -893,6 +901,10 @@ export class MealPlannerPanel extends LitElement {
         <div class="meal-sub">
           Target calendar:
           <strong>${snap.settings.calendar_entity || "Not configured (set in HA Integration Options)"}</strong>
+        </div>
+        <div class="meal-sub">
+          Bank holidays calendar:
+          <strong>${snap.settings.holiday_calendar_entity || "Not configured (set in HA Integration Options)"}</strong>
         </div>
         <div class="meal-sub">
           Event time: ${snap.settings.event_start_time} – ${snap.settings.event_end_time}
@@ -1253,6 +1265,17 @@ export class MealPlannerPanel extends LitElement {
                         </button>
                       `
                     )}
+                    <button
+                      class="pick-chip ${dish.allow_bank_holidays ? "selected" : ""}"
+                      style="text-transform: none;"
+                      @click=${() =>
+                        (this._editingDish = {
+                          ...dish,
+                          allow_bank_holidays: !dish.allow_bank_holidays,
+                        })}
+                    >
+                      Bank Hol
+                    </button>
                   </div>
                   <div class="action-bar" style="margin-bottom: 0;">
                     <button
