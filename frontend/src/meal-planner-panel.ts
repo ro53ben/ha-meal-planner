@@ -44,6 +44,7 @@ export class MealPlannerPanel extends LitElement {
   @state() private _suggestions: SwapSuggestion[] = [];
   @state() private _includeOtherSlots = false;
   @state() private _swapTargetDate = "";
+  @state() private _manualPickDishId = "";
   @state() private _customMealText = "";
   @state() private _actualCustomText = "";
   @state() private _bumpToTomorrow = true;
@@ -214,6 +215,7 @@ export class MealPlannerPanel extends LitElement {
     this._selectedDate = iso;
     this._includeOtherSlots = false;
     this._swapTargetDate = "";
+    this._manualPickDishId = "";
     const entry = this._snapshot?.entries[iso];
     this._customMealText = entry?.planned_custom_text ?? "";
     this._actualCustomText = entry?.actual_custom_text ?? "";
@@ -974,6 +976,32 @@ export class MealPlannerPanel extends LitElement {
             </button>
             <button class="btn btn-sm btn-danger" @click=${() => this._clearSelectedDay()}>
               Skip / Clear
+            </button>
+          </div>
+
+          <div class="section-title">Pick Any Dish</div>
+          <div class="search-row" style="margin-bottom: 12px;">
+            <select
+              class="select"
+              style="flex: 1;"
+              .value=${this._manualPickDishId}
+              @change=${(e: Event) =>
+                (this._manualPickDishId = (e.target as HTMLSelectElement).value)}
+            >
+              <option value="">Choose any dish from your library...</option>
+              ${snap.dishes.map(
+                (d) =>
+                  html`<option value=${d.id}>
+                    ${d.name}${!d.active ? " (Resting)" : ""}${d.category === "takeaway" ? " [Takeaway]" : ""}
+                  </option>`
+              )}
+            </select>
+            <button
+              class="btn btn-sm btn-primary"
+              ?disabled=${!this._manualPickDishId}
+              @click=${() => this._pickDishForSelectedDay(this._manualPickDishId)}
+            >
+              Set
             </button>
           </div>
 

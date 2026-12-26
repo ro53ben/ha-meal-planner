@@ -234,6 +234,8 @@ def suggest_swaps(
         )
 
     results.sort(key=lambda s: (-s.score, state.dishes[s.dish_id].name.lower()))
+    if include_other_slots:
+        return results
     return results[:limit]
 
 
