@@ -984,6 +984,7 @@ export class MealPlannerPanel extends LitElement {
     const currentTitle = this._entryDisplayTitle(entry, dishes) || "Unplanned";
     const isFuture = iso > snap.today;
     const isEaten = entry?.status === "eaten";
+    const isSwapped = entry?.status === "swapped";
 
     const otherDates: string[] = [];
     for (let i = 0; i < snap.horizon_days; i++) {
@@ -1002,14 +1003,14 @@ export class MealPlannerPanel extends LitElement {
           <div class="meal-sub">Current: <strong>${currentTitle}</strong></div>
 
           <div class="action-bar">
-            ${isEaten
+            ${isEaten || isSwapped
               ? html`
                   <button
                     class="btn btn-sm"
                     style="background: rgba(76, 175, 80, 0.22); border-color: var(--success-color, #66bb6a); color: var(--success-color, #66bb6a);"
                     @click=${() => this._undoEaten(iso)}
                   >
-                    Eaten ✓ (Undo)
+                    ${isSwapped ? "Swapped ✓ (Undo)" : "Eaten ✓ (Undo)"}
                   </button>
                 `
               : !isFuture

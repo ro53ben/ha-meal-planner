@@ -307,8 +307,10 @@ class MealPlannerCoordinator:
 
         entry.status = status
         if status == "eaten" and not actual_dish_id and not actual_custom_text:
-            entry.actual_dish_id = entry.planned_dish_id
-            entry.actual_custom_text = entry.planned_custom_text
+            # Preserve an already-logged actual meal if one exists; otherwise default to planned
+            if not entry.actual_dish_id and not entry.actual_custom_text:
+                entry.actual_dish_id = entry.planned_dish_id
+                entry.actual_custom_text = entry.planned_custom_text
         else:
             entry.actual_dish_id = actual_dish_id or None
             entry.actual_custom_text = (actual_custom_text or "").strip() or None
