@@ -1016,10 +1016,12 @@ const Ht = pt`
 ], Wt = [
   "chips",
   "potatoes",
+  "mash",
   "pasta",
   "rice",
   "pastry",
   "bread",
+  "garlic bread",
   "none"
 ], jt = [
   "Soft Drink",

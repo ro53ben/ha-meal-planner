@@ -95,10 +95,12 @@ export const PROTEIN_OPTIONS = [
 export const STARCH_OPTIONS = [
   "chips",
   "potatoes",
+  "mash",
   "pasta",
   "rice",
   "pastry",
   "bread",
+  "garlic bread",
   "none",
 ] as const;
 
