@@ -1021,6 +1021,7 @@ const Ht = pt`
   "mash",
   "croquettes",
   "pasta",
+  "noodles",
   "rice",
   "pastry",
   "bread",

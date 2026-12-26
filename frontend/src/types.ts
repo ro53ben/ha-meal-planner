@@ -101,6 +101,7 @@ export const STARCH_OPTIONS = [
   "mash",
   "croquettes",
   "pasta",
+  "noodles",
   "rice",
   "pastry",
   "bread",
