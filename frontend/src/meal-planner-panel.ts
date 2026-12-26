@@ -301,8 +301,18 @@ export class MealPlannerPanel extends LitElement {
       date: iso,
       status: "eaten",
     });
-    this._selectedDate = null;
     this._showToast("Marked as eaten");
+  }
+
+  private async _undoEaten(iso: string): Promise<void> {
+    await this.hass.callWS({
+      type: "meal_planner/log_actual",
+      date: iso,
+      status: "planned",
+      actual_dish_id: null,
+      actual_custom_text: null,
+    });
+    this._showToast("Reset to planned");
   }
 
   private async _logDifferentMeal(): Promise<void> {
@@ -972,6 +982,8 @@ export class MealPlannerPanel extends LitElement {
     const dishes = this._dishMap();
     const { weekday, shortDate } = this._formatDateHeading(iso);
     const currentTitle = this._entryDisplayTitle(entry, dishes) || "Unplanned";
+    const isFuture = iso > snap.today;
+    const isEaten = entry?.status === "eaten";
 
     const otherDates: string[] = [];
     for (let i = 0; i < snap.horizon_days; i++) {
@@ -990,9 +1002,23 @@ export class MealPlannerPanel extends LitElement {
           <div class="meal-sub">Current: <strong>${currentTitle}</strong></div>
 
           <div class="action-bar">
-            <button class="btn btn-sm btn-primary" @click=${() => this._markEaten(iso)}>
-              ✓ Mark Eaten
-            </button>
+            ${isEaten
+              ? html`
+                  <button
+                    class="btn btn-sm"
+                    style="background: rgba(76, 175, 80, 0.22); border-color: var(--success-color, #66bb6a); color: var(--success-color, #66bb6a);"
+                    @click=${() => this._undoEaten(iso)}
+                  >
+                    Eaten ✓ (Undo)
+                  </button>
+                `
+              : !isFuture
+                ? html`
+                    <button class="btn btn-sm" @click=${() => this._markEaten(iso)}>
+                      Mark as Eaten
+                    </button>
+                  `
+                : nothing}
             <button
               class="btn btn-sm"
               @click=${() => this._toggleLock(iso, Boolean(entry?.locked))}
@@ -1145,33 +1171,37 @@ export class MealPlannerPanel extends LitElement {
             </button>
           </div>
 
-          <div class="section-title">Ate Something Else?</div>
-          <div class="search-row" style="margin-bottom: 6px;">
-            <input
-              class="input"
-              style="flex: 1;"
-              placeholder="e.g. Takeaway, Eating out..."
-              .value=${this._actualCustomText}
-              @input=${(e: Event) =>
-                (this._actualCustomText = (e.target as HTMLInputElement).value)}
-            />
-            <button
-              class="btn btn-sm btn-primary"
-              ?disabled=${!this._actualCustomText.trim()}
-              @click=${() => this._logDifferentMeal()}
-            >
-              Log
-            </button>
-          </div>
-          <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
-            <input
-              type="checkbox"
-              .checked=${this._bumpToTomorrow}
-              @change=${(e: Event) =>
-                (this._bumpToTomorrow = (e.target as HTMLInputElement).checked)}
-            />
-            Bump planned meal (${currentTitle}) to next available day
-          </label>
+          ${!isFuture
+            ? html`
+                <div class="section-title">Ate Something Else?</div>
+                <div class="search-row" style="margin-bottom: 6px;">
+                  <input
+                    class="input"
+                    style="flex: 1;"
+                    placeholder="e.g. Takeaway, Eating out..."
+                    .value=${this._actualCustomText}
+                    @input=${(e: Event) =>
+                      (this._actualCustomText = (e.target as HTMLInputElement).value)}
+                  />
+                  <button
+                    class="btn btn-sm btn-primary"
+                    ?disabled=${!this._actualCustomText.trim()}
+                    @click=${() => this._logDifferentMeal()}
+                  >
+                    Log
+                  </button>
+                </div>
+                <label style="font-size: 0.82rem; display: flex; align-items: center; gap: 6px; margin-bottom: 12px;">
+                  <input
+                    type="checkbox"
+                    .checked=${this._bumpToTomorrow}
+                    @change=${(e: Event) =>
+                      (this._bumpToTomorrow = (e.target as HTMLInputElement).checked)}
+                  />
+                  Bump planned meal (${currentTitle}) to next available day
+                </label>
+              `
+            : nothing}
 
           <div class="section-title">Or Set Custom Planned Meal</div>
           <div class="search-row">
