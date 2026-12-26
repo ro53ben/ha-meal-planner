@@ -415,6 +415,22 @@ export class MealPlannerPanel extends LitElement {
     this._showToast("Dish saved");
   }
 
+  private _cloneEditingDish(): void {
+    if (!this._editingDish) return;
+    this._isNewDish = true;
+    this._editingDish = {
+      ...this._editingDish,
+      id: "",
+      name: `${this._editingDish.name} (Copy)`,
+      proteins: [...this._editingDish.proteins],
+      starches: [...this._editingDish.starches],
+      drinks: [...(this._editingDish.drinks ?? [])],
+      allowed_days: [...this._editingDish.allowed_days],
+      seasons: [...this._editingDish.seasons],
+    };
+    this._showToast("Cloned — rename and tap Save Dish");
+  }
+
   private async _deleteEditingDish(): Promise<void> {
     if (!this._editingDish?.id) return;
     await this.hass.callWS({
@@ -1313,13 +1329,18 @@ export class MealPlannerPanel extends LitElement {
           </div>
 
           <div class="action-bar" style="justify-content: space-between; margin-top: 16px;">
-            ${!this._isNewDish
-              ? html`
-                  <button class="btn btn-danger" @click=${() => this._deleteEditingDish()}>
-                    Delete
-                  </button>
-                `
-              : html`<span></span>`}
+            <div style="display: flex; gap: 8px;">
+              ${!this._isNewDish
+                ? html`
+                    <button class="btn btn-danger" @click=${() => this._deleteEditingDish()}>
+                      Delete
+                    </button>
+                    <button class="btn" @click=${() => this._cloneEditingDish()}>
+                      Clone
+                    </button>
+                  `
+                : nothing}
+            </div>
             <button
               class="btn btn-primary"
               ?disabled=${!dish.name.trim()}

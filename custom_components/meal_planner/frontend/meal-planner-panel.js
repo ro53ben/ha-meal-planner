@@ -1298,6 +1298,18 @@ let u = class extends T {
       notes: this._editingDish.notes
     }), this._editingDish = null, this._showToast("Dish saved"));
   }
+  _cloneEditingDish() {
+    this._editingDish && (this._isNewDish = !0, this._editingDish = {
+      ...this._editingDish,
+      id: "",
+      name: `${this._editingDish.name} (Copy)`,
+      proteins: [...this._editingDish.proteins],
+      starches: [...this._editingDish.starches],
+      drinks: [...this._editingDish.drinks ?? []],
+      allowed_days: [...this._editingDish.allowed_days],
+      seasons: [...this._editingDish.seasons]
+    }, this._showToast("Cloned — rename and tap Save Dish"));
+  }
   async _deleteEditingDish() {
     this._editingDish?.id && (await this.hass.callWS({
       type: "meal_planner/delete_dish",
@@ -2042,11 +2054,16 @@ let u = class extends T {
           </div>
 
           <div class="action-bar" style="justify-content: space-between; margin-top: 16px;">
-            ${this._isNewDish ? l`<span></span>` : l`
-                  <button class="btn btn-danger" @click=${() => this._deleteEditingDish()}>
-                    Delete
-                  </button>
-                `}
+            <div style="display: flex; gap: 8px;">
+              ${this._isNewDish ? h : l`
+                    <button class="btn btn-danger" @click=${() => this._deleteEditingDish()}>
+                      Delete
+                    </button>
+                    <button class="btn" @click=${() => this._cloneEditingDish()}>
+                      Clone
+                    </button>
+                  `}
+            </div>
             <button
               class="btn btn-primary"
               ?disabled=${!e.name.trim()}
