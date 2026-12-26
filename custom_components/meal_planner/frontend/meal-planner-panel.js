@@ -3,7 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const N = globalThis, j = N.ShadowRoot && (N.ShadyCSS === void 0 || N.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, I = Symbol(), G = /* @__PURE__ */ new WeakMap();
+const N = globalThis, L = N.ShadowRoot && (N.ShadyCSS === void 0 || N.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, I = Symbol(), G = /* @__PURE__ */ new WeakMap();
 let rt = class {
   constructor(t, i, s) {
     if (this._$cssResult$ = !0, s !== I) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -12,7 +12,7 @@ let rt = class {
   get styleSheet() {
     let t = this.o;
     const i = this.t;
-    if (j && t === void 0) {
+    if (L && t === void 0) {
       const s = i !== void 0 && i.length === 1;
       s && (t = G.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && G.set(i, t));
     }
@@ -30,12 +30,12 @@ const ht = (e) => new rt(typeof e == "string" ? e : e + "", void 0, I), pt = (e,
   })(a) + e[n + 1], e[0]);
   return new rt(i, e, I);
 }, ut = (e, t) => {
-  if (j) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  if (L) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
     const s = document.createElement("style"), a = N.litNonce;
     a !== void 0 && s.setAttribute("nonce", a), s.textContent = i.cssText, e.appendChild(s);
   }
-}, K = j ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+}, K = L ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const s of t.cssRules) i += s.cssText;
   return ht(i);
@@ -45,7 +45,7 @@ const ht = (e) => new rt(typeof e == "string" ? e : e + "", void 0, I), pt = (e,
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: _t, defineProperty: mt, getOwnPropertyDescriptor: gt, getOwnPropertyNames: bt, getOwnPropertySymbols: yt, getPrototypeOf: ft } = Object, H = globalThis, J = H.trustedTypes, $t = J ? J.emptyScript : "", vt = H.reactiveElementPolyfillSupport, A = (e, t) => e, R = { toAttribute(e, t) {
+const { is: _t, defineProperty: mt, getOwnPropertyDescriptor: gt, getOwnPropertyNames: bt, getOwnPropertySymbols: yt, getPrototypeOf: ft } = Object, z = globalThis, Y = z.trustedTypes, $t = Y ? Y.emptyScript : "", vt = z.reactiveElementPolyfillSupport, A = (e, t) => e, U = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
       e = e ? $t : null;
@@ -73,16 +73,16 @@ const { is: _t, defineProperty: mt, getOwnPropertyDescriptor: gt, getOwnProperty
       }
   }
   return i;
-} }, B = (e, t) => !_t(e, t), X = { attribute: !0, type: String, converter: R, reflect: !1, useDefault: !1, hasChanged: B };
-Symbol.metadata ??= Symbol("metadata"), H.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let w = class extends HTMLElement {
+} }, B = (e, t) => !_t(e, t), J = { attribute: !0, type: String, converter: U, reflect: !1, useDefault: !1, hasChanged: B };
+Symbol.metadata ??= Symbol("metadata"), z.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let x = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, i = X) {
+  static createProperty(t, i = J) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
       const s = Symbol(), a = this.getPropertyDescriptor(t, s, i);
       a !== void 0 && mt(this.prototype, t, a);
@@ -100,7 +100,7 @@ let w = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? X;
+    return this.elementProperties.get(t) ?? J;
   }
   static _$Ei() {
     if (this.hasOwnProperty(A("elementProperties"))) return;
@@ -172,14 +172,14 @@ let w = class extends HTMLElement {
   _$ET(t, i) {
     const s = this.constructor.elementProperties.get(t), a = this.constructor._$Eu(t, s);
     if (a !== void 0 && s.reflect === !0) {
-      const n = (s.converter?.toAttribute !== void 0 ? s.converter : R).toAttribute(i, s.type);
+      const n = (s.converter?.toAttribute !== void 0 ? s.converter : U).toAttribute(i, s.type);
       this._$Em = t, n == null ? this.removeAttribute(a) : this.setAttribute(a, n), this._$Em = null;
     }
   }
   _$AK(t, i) {
     const s = this.constructor, a = s._$Eh.get(t);
     if (a !== void 0 && this._$Em !== a) {
-      const n = s.getPropertyOptions(a), r = typeof n.converter == "function" ? { fromAttribute: n.converter } : n.converter?.fromAttribute !== void 0 ? n.converter : R;
+      const n = s.getPropertyOptions(a), r = typeof n.converter == "function" ? { fromAttribute: n.converter } : n.converter?.fromAttribute !== void 0 ? n.converter : U;
       this._$Em = a;
       const c = r.fromAttribute(i, n.type);
       this[a] = c ?? this._$Ej?.get(a) ?? c, this._$Em = null;
@@ -256,28 +256,28 @@ let w = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-w.elementStyles = [], w.shadowRootOptions = { mode: "open" }, w[A("elementProperties")] = /* @__PURE__ */ new Map(), w[A("finalized")] = /* @__PURE__ */ new Map(), vt?.({ ReactiveElement: w }), (H.reactiveElementVersions ??= []).push("2.1.2");
+x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProperties")] = /* @__PURE__ */ new Map(), x[A("finalized")] = /* @__PURE__ */ new Map(), vt?.({ ReactiveElement: x }), (z.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const F = globalThis, Y = (e) => e, U = F.trustedTypes, Q = U ? U.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ot = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, lt = "?" + f, xt = `<${lt}>`, x = document, E = () => x.createComment(""), C = (e) => e === null || typeof e != "object" && typeof e != "function", q = Array.isArray, wt = (e) => q(e) || typeof e?.[Symbol.iterator] == "function", W = `[ 	
-\f\r]`, D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, tt = /-->/g, et = />/g, $ = RegExp(`>|${W}(?:([^\\s"'>=/]+)(${W}*=${W}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), st = /'/g, it = /"/g, ct = /^(?:script|style|textarea|title)$/i, kt = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), l = kt(1), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), at = /* @__PURE__ */ new WeakMap(), v = x.createTreeWalker(x, 129);
+const F = globalThis, X = (e) => e, H = F.trustedTypes, Q = H ? H.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ot = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, lt = "?" + f, wt = `<${lt}>`, w = document, E = () => w.createComment(""), C = (e) => e === null || typeof e != "object" && typeof e != "function", q = Array.isArray, xt = (e) => q(e) || typeof e?.[Symbol.iterator] == "function", j = `[ 	
+\f\r]`, S = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, tt = /-->/g, et = />/g, $ = RegExp(`>|${j}(?:([^\\s"'>=/]+)(${j}*=${j}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), st = /'/g, it = /"/g, ct = /^(?:script|style|textarea|title)$/i, kt = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), l = kt(1), k = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), at = /* @__PURE__ */ new WeakMap(), v = w.createTreeWalker(w, 129);
 function dt(e, t) {
   if (!q(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Q !== void 0 ? Q.createHTML(t) : t;
 }
-const St = (e, t) => {
+const Dt = (e, t) => {
   const i = e.length - 1, s = [];
-  let a, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = D;
+  let a, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = S;
   for (let c = 0; c < i; c++) {
     const o = e[c];
     let h, g, p = -1, y = 0;
-    for (; y < o.length && (r.lastIndex = y, g = r.exec(o), g !== null); ) y = r.lastIndex, r === D ? g[1] === "!--" ? r = tt : g[1] !== void 0 ? r = et : g[2] !== void 0 ? (ct.test(g[2]) && (a = RegExp("</" + g[2], "g")), r = $) : g[3] !== void 0 && (r = $) : r === $ ? g[0] === ">" ? (r = a ?? D, p = -1) : g[1] === void 0 ? p = -2 : (p = r.lastIndex - g[2].length, h = g[1], r = g[3] === void 0 ? $ : g[3] === '"' ? it : st) : r === it || r === st ? r = $ : r === tt || r === et ? r = D : (r = $, a = void 0);
+    for (; y < o.length && (r.lastIndex = y, g = r.exec(o), g !== null); ) y = r.lastIndex, r === S ? g[1] === "!--" ? r = tt : g[1] !== void 0 ? r = et : g[2] !== void 0 ? (ct.test(g[2]) && (a = RegExp("</" + g[2], "g")), r = $) : g[3] !== void 0 && (r = $) : r === $ ? g[0] === ">" ? (r = a ?? S, p = -1) : g[1] === void 0 ? p = -2 : (p = r.lastIndex - g[2].length, h = g[1], r = g[3] === void 0 ? $ : g[3] === '"' ? it : st) : r === it || r === st ? r = $ : r === tt || r === et ? r = S : (r = $, a = void 0);
     const b = r === $ && e[c + 1].startsWith("/>") ? " " : "";
-    n += r === D ? o + xt : p >= 0 ? (s.push(h), o.slice(0, p) + ot + o.slice(p) + f + b) : o + f + (p === -2 ? c : b);
+    n += r === S ? o + wt : p >= 0 ? (s.push(h), o.slice(0, p) + ot + o.slice(p) + f + b) : o + f + (p === -2 ? c : b);
   }
   return [dt(e, n + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
@@ -286,7 +286,7 @@ class M {
     let a;
     this.parts = [];
     let n = 0, r = 0;
-    const c = t.length - 1, o = this.parts, [h, g] = St(t, i);
+    const c = t.length - 1, o = this.parts, [h, g] = Dt(t, i);
     if (this.el = M.createElement(h, s), v.currentNode = this.el.content, i === 2 || i === 3) {
       const p = this.el.content.firstChild;
       p.replaceWith(...p.childNodes);
@@ -295,12 +295,12 @@ class M {
       if (a.nodeType === 1) {
         if (a.hasAttributes()) for (const p of a.getAttributeNames()) if (p.endsWith(ot)) {
           const y = g[r++], b = a.getAttribute(p).split(f), O = /([.?@])?(.*)/.exec(y);
-          o.push({ type: 1, index: n, name: O[2], strings: b, ctor: O[1] === "." ? At : O[1] === "?" ? Tt : O[1] === "@" ? Et : z }), a.removeAttribute(p);
+          o.push({ type: 1, index: n, name: O[2], strings: b, ctor: O[1] === "." ? At : O[1] === "?" ? Tt : O[1] === "@" ? Et : W }), a.removeAttribute(p);
         } else p.startsWith(f) && (o.push({ type: 6, index: n }), a.removeAttribute(p));
         if (ct.test(a.tagName)) {
           const p = a.textContent.split(f), y = p.length - 1;
           if (y > 0) {
-            a.textContent = U ? U.emptyScript : "";
+            a.textContent = H ? H.emptyScript : "";
             for (let b = 0; b < y; b++) a.append(p[b], E()), v.nextNode(), o.push({ type: 2, index: ++n });
             a.append(p[y], E());
           }
@@ -314,17 +314,17 @@ class M {
     }
   }
   static createElement(t, i) {
-    const s = x.createElement("template");
+    const s = w.createElement("template");
     return s.innerHTML = t, s;
   }
 }
-function S(e, t, i = e, s) {
+function D(e, t, i = e, s) {
   if (t === k) return t;
   let a = s !== void 0 ? i._$Co?.[s] : i._$Cl;
   const n = C(t) ? void 0 : t._$litDirective$;
-  return a?.constructor !== n && (a?._$AO?.(!1), n === void 0 ? a = void 0 : (a = new n(e), a._$AT(e, i, s)), s !== void 0 ? (i._$Co ??= [])[s] = a : i._$Cl = a), a !== void 0 && (t = S(e, a._$AS(e, t.values), a, s)), t;
+  return a?.constructor !== n && (a?._$AO?.(!1), n === void 0 ? a = void 0 : (a = new n(e), a._$AT(e, i, s)), s !== void 0 ? (i._$Co ??= [])[s] = a : i._$Cl = a), a !== void 0 && (t = D(e, a._$AS(e, t.values), a, s)), t;
 }
-class Dt {
+class St {
   constructor(t, i) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
   }
@@ -335,7 +335,7 @@ class Dt {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: i }, parts: s } = this._$AD, a = (t?.creationScope ?? x).importNode(i, !0);
+    const { el: { content: i }, parts: s } = this._$AD, a = (t?.creationScope ?? w).importNode(i, !0);
     v.currentNode = a;
     let n = v.nextNode(), r = 0, c = 0, o = s[0];
     for (; o !== void 0; ) {
@@ -345,7 +345,7 @@ class Dt {
       }
       r !== o?.index && (n = v.nextNode(), r++);
     }
-    return v.currentNode = x, a;
+    return v.currentNode = w, a;
   }
   p(t) {
     let i = 0;
@@ -371,7 +371,7 @@ class P {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = S(this, t, i), C(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : wt(t) ? this.k(t) : this._(t);
+    t = D(this, t, i), C(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : xt(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -380,13 +380,13 @@ class P {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== d && C(this._$AH) ? this._$AA.nextSibling.data = t : this.T(x.createTextNode(t)), this._$AH = t;
+    this._$AH !== d && C(this._$AH) ? this._$AA.nextSibling.data = t : this.T(w.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     const { values: i, _$litType$: s } = t, a = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = M.createElement(dt(s.h, s.h[0]), this.options)), s);
     if (this._$AH?._$AD === a) this._$AH.p(i);
     else {
-      const n = new Dt(a, this), r = n.u(this.options);
+      const n = new St(a, this), r = n.u(this.options);
       n.p(i), this.T(r), this._$AH = n;
     }
   }
@@ -403,15 +403,15 @@ class P {
   }
   _$AR(t = this._$AA.nextSibling, i) {
     for (this._$AP?.(!1, !0, i); t !== this._$AB; ) {
-      const s = Y(t).nextSibling;
-      Y(t).remove(), t = s;
+      const s = X(t).nextSibling;
+      X(t).remove(), t = s;
     }
   }
   setConnected(t) {
     this._$AM === void 0 && (this._$Cv = t, this._$AP?.(t));
   }
 }
-class z {
+class W {
   get tagName() {
     return this.element.tagName;
   }
@@ -424,11 +424,11 @@ class z {
   _$AI(t, i = this, s, a) {
     const n = this.strings;
     let r = !1;
-    if (n === void 0) t = S(this, t, i, 0), r = !C(t) || t !== this._$AH && t !== k, r && (this._$AH = t);
+    if (n === void 0) t = D(this, t, i, 0), r = !C(t) || t !== this._$AH && t !== k, r && (this._$AH = t);
     else {
       const c = t;
       let o, h;
-      for (t = n[0], o = 0; o < n.length - 1; o++) h = S(this, c[s + o], i, o), h === k && (h = this._$AH[o]), r ||= !C(h) || h !== this._$AH[o], h === d ? t = d : t !== d && (t += (h ?? "") + n[o + 1]), this._$AH[o] = h;
+      for (t = n[0], o = 0; o < n.length - 1; o++) h = D(this, c[s + o], i, o), h === k && (h = this._$AH[o]), r ||= !C(h) || h !== this._$AH[o], h === d ? t = d : t !== d && (t += (h ?? "") + n[o + 1]), this._$AH[o] = h;
     }
     r && !a && this.j(t);
   }
@@ -436,7 +436,7 @@ class z {
     t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class At extends z {
+class At extends W {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -444,7 +444,7 @@ class At extends z {
     this.element[this.name] = t === d ? void 0 : t;
   }
 }
-class Tt extends z {
+class Tt extends W {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -452,12 +452,12 @@ class Tt extends z {
     this.element.toggleAttribute(this.name, !!t && t !== d);
   }
 }
-class Et extends z {
+class Et extends W {
   constructor(t, i, s, a, n) {
     super(t, i, s, a, n), this.type = 5;
   }
   _$AI(t, i = this) {
-    if ((t = S(this, t, i, 0) ?? d) === k) return;
+    if ((t = D(this, t, i, 0) ?? d) === k) return;
     const s = this._$AH, a = t === d && s !== d || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, n = t !== d && (s === d || a);
     a && this.element.removeEventListener(this.name, this, s), n && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -473,7 +473,7 @@ class Ct {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    S(this, t);
+    D(this, t);
   }
 }
 const Mt = F.litHtmlPolyfillSupport;
@@ -493,7 +493,7 @@ const Pt = (e, t, i) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const V = globalThis;
-class T extends w {
+class T extends x {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -534,7 +534,7 @@ const Nt = (e) => (t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Rt = { attribute: !0, type: String, converter: R, reflect: !1, hasChanged: B }, Ut = (e = Rt, t, i) => {
+const Rt = { attribute: !0, type: String, converter: U, reflect: !1, hasChanged: B }, Ut = (e = Rt, t, i) => {
   const { kind: s, metadata: a } = i;
   let n = globalThis.litPropertyMetadata.get(a);
   if (n === void 0 && globalThis.litPropertyMetadata.set(a, n = /* @__PURE__ */ new Map()), s === "setter" && ((e = Object.create(e)).wrapped = !0), n.set(i.name, e), s === "accessor") {
@@ -972,7 +972,7 @@ const Ht = pt`
 
   .rule-row {
     display: grid;
-    grid-template-columns: 92px 1fr 1fr;
+    grid-template-columns: 110px 1fr;
     gap: 8px;
     align-items: center;
     margin-bottom: 8px;
@@ -980,7 +980,7 @@ const Ht = pt`
 
   @media (max-width: 500px) {
     .rule-row {
-      grid-template-columns: 76px 1fr 1fr;
+      grid-template-columns: 90px 1fr;
     }
   }
 
@@ -1021,13 +1021,7 @@ const Ht = pt`
   "pastry",
   "bread",
   "none"
-], nt = [
-  "midweek",
-  "sunday_roast",
-  "weekend",
-  "light",
-  "wildcard"
-], Lt = [
+], jt = [
   "Monday",
   "Tuesday",
   "Wednesday",
@@ -1035,17 +1029,15 @@ const Ht = pt`
   "Friday",
   "Saturday",
   "Sunday"
-], L = {
-  midweek: "Midweek",
-  sunday_roast: "Sunday Roast",
-  weekend: "Weekend",
-  light: "Light Tea",
-  wildcard: "Wildcard"
-};
-var jt = Object.defineProperty, It = Object.getOwnPropertyDescriptor, _ = (e, t, i, s) => {
+], R = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function nt(e) {
+  const t = [...new Set(e)].sort((i, s) => i - s);
+  return t.length === 7 ? "Every day" : t.length === 0 ? "None" : t.length >= 3 && t[t.length - 1] - t[0] === t.length - 1 ? `${R[t[0]]}–${R[t[t.length - 1]]}` : t.map((i) => R[i]).join(", ");
+}
+var Lt = Object.defineProperty, It = Object.getOwnPropertyDescriptor, _ = (e, t, i, s) => {
   for (var a = s > 1 ? void 0 : s ? It(t, i) : t, n = e.length - 1, r; n >= 0; n--)
     (r = e[n]) && (a = (s ? r(t, i, a) : r(a)) || a);
-  return s && a && jt(t, i, a), a;
+  return s && a && Lt(t, i, a), a;
 };
 let u = class extends T {
   constructor() {
@@ -1231,7 +1223,8 @@ let u = class extends T {
       name: "",
       proteins: ["none"],
       starches: ["none"],
-      slots: ["midweek"],
+      allowed_days: [1, 2, 3, 4],
+      is_wildcard: !1,
       seasons: ["all"],
       active: !0,
       notes: ""
@@ -1242,9 +1235,13 @@ let u = class extends T {
       ...e,
       proteins: [...e.proteins],
       starches: [...e.starches],
-      slots: [...e.slots],
+      allowed_days: [...e.allowed_days],
       seasons: [...e.seasons]
     };
+  }
+  _toggleAllowedDay(e, t) {
+    const i = e.includes(t) ? e.filter((s) => s !== t) : [...e, t].sort((s, a) => s - a);
+    return i.length ? i : [t];
   }
   _toggleChip(e, t, i = !0) {
     if (i && t === "none")
@@ -1259,7 +1256,8 @@ let u = class extends T {
       name: this._editingDish.name.trim(),
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,
-      slots: this._editingDish.slots,
+      allowed_days: this._editingDish.allowed_days,
+      is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
       active: this._editingDish.active,
       notes: this._editingDish.notes
@@ -1432,7 +1430,7 @@ let u = class extends T {
     `;
   }
   _renderDishesTab() {
-    const e = this._snapshot, t = this._dishSearch.trim().toLowerCase(), i = e.dishes.filter((s) => !(this._dishFilter === "active" && !s.active || this._dishFilter === "resting" && s.active || t && !`${s.name} ${s.proteins.join(" ")} ${s.starches.join(" ")} ${s.slots.join(" ")}`.toLowerCase().includes(t)));
+    const e = this._snapshot, t = this._dishSearch.trim().toLowerCase(), i = e.dishes.filter((s) => !(this._dishFilter === "active" && !s.active || this._dishFilter === "resting" && s.active || t && !`${s.name} ${s.proteins.join(" ")} ${s.starches.join(" ")} ${nt(s.allowed_days)} ${s.is_wildcard ? "wildcard" : ""}`.toLowerCase().includes(t)));
     return l`
       <div class="search-row">
         <input
@@ -1470,9 +1468,8 @@ let u = class extends T {
                   <div class="chips">
                     ${s.proteins.filter((n) => n !== "none").map((n) => l`<span class="chip">${n}</span>`)}
                     ${s.starches.filter((n) => n !== "none").map((n) => l`<span class="chip">${n}</span>`)}
-                    ${s.slots.map(
-        (n) => l`<span class="chip chip-muted">${L[n] || n}</span>`
-      )}
+                    <span class="chip chip-muted">${nt(s.allowed_days)}</span>
+                    ${s.is_wildcard ? l`<span class="chip chip-muted">Wildcard</span>` : d}
                     ${a != null ? l`<span class="chip chip-muted">${a}d ago</span>` : d}
                   </div>
                 </div>
@@ -1500,23 +1497,11 @@ let u = class extends T {
       e.entries[n] && s.push(n);
     }
     return l`
-      <div class="section-title">Day-of-Week Slot Rules</div>
+      <div class="section-title">Day-of-Week Pinned Meals</div>
       <div class="card">
         ${this._draftRules.map((a, n) => l`
           <div class="rule-row">
-            <strong>${Lt[a.weekday].slice(0, 3)}</strong>
-            <select
-              class="select"
-              .value=${a.slot}
-              @change=${(r) => {
-      const c = [...this._draftRules];
-      c[n] = { ...a, slot: r.target.value }, this._draftRules = c;
-    }}
-            >
-              ${nt.map(
-      (r) => l`<option value=${r} ?selected=${a.slot === r}>${L[r]}</option>`
-    )}
-            </select>
+            <strong>${jt[a.weekday]}</strong>
             <select
               class="select"
               .value=${a.pinned_dish_id ?? ""}
@@ -1525,7 +1510,7 @@ let u = class extends T {
       o[n] = { ...a, pinned_dish_id: c }, this._draftRules = o;
     }}
             >
-              <option value="">Rotate automatically</option>
+              <option value="">Rotate from allowed dishes</option>
               ${e.dishes.map(
       (r) => l`<option value=${r.id} ?selected=${a.pinned_dish_id === r.id}>
                     Pin: ${r.name}
@@ -1549,7 +1534,6 @@ let u = class extends T {
       min_fish_per_week: Number(a.target.value)
     }}
           />
-          <span></span>
         </div>
         <div class="rule-row">
           <span>Max Wildcards</span>
@@ -1564,7 +1548,6 @@ let u = class extends T {
       max_wildcards_per_week: Number(a.target.value)
     }}
           />
-          <span></span>
         </div>
         <div class="rule-row">
           <span>Repeat Gap (d)</span>
@@ -1579,7 +1562,6 @@ let u = class extends T {
       min_repeat_gap_days: Number(a.target.value)
     }}
           />
-          <span></span>
         </div>
 
         <div style="margin-top: 12px;">
@@ -1695,7 +1677,7 @@ let u = class extends T {
       this._includeOtherSlots = o.target.checked, this._loadSuggestions(e, this._includeOtherSlots);
     }}
               />
-              Show dishes from all slots
+              Show dishes from all days
             </label>
           </div>
 
@@ -1849,22 +1831,62 @@ let u = class extends T {
           </div>
 
           <div class="field">
-            <label>Allowed Slots</label>
-            <div class="chip-picker">
-              ${nt.map(
-      (t) => l`
+            <label>Allowed Days</label>
+            <div class="chip-picker" style="margin-bottom: 8px;">
+              ${R.map(
+      (t, i) => l`
                   <button
-                    class="pick-chip ${e.slots.includes(t) ? "selected" : ""}"
+                    class="pick-chip ${e.allowed_days.includes(i) ? "selected" : ""}"
                     @click=${() => this._editingDish = {
         ...e,
-        slots: this._toggleChip(e.slots, t, !1)
+        allowed_days: this._toggleAllowedDay(e.allowed_days, i)
       }}
                   >
-                    ${L[t]}
+                    ${t}
                   </button>
                 `
     )}
             </div>
+            <div class="action-bar" style="margin-bottom: 0;">
+              <button
+                class="btn btn-sm"
+                @click=${() => this._editingDish = { ...e, allowed_days: [1, 2, 3, 4] }}
+              >
+                Tue–Fri
+              </button>
+              <button
+                class="btn btn-sm"
+                @click=${() => this._editingDish = { ...e, allowed_days: [4, 5] }}
+              >
+                Fri–Sat
+              </button>
+              <button
+                class="btn btn-sm"
+                @click=${() => this._editingDish = { ...e, allowed_days: [6] }}
+              >
+                Sun
+              </button>
+              <button
+                class="btn btn-sm"
+                @click=${() => this._editingDish = { ...e, allowed_days: [0, 1, 2, 3, 4, 5, 6] }}
+              >
+                Every day
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
+              <input
+                type="checkbox"
+                .checked=${e.is_wildcard}
+                @change=${(t) => this._editingDish = {
+      ...e,
+      is_wildcard: t.target.checked
+    }}
+              />
+              Wildcard dish (e.g. Random / Cookbook — limited per week)
+            </label>
           </div>
 
           <div class="field">

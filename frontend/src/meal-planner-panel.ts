@@ -8,12 +8,12 @@ import {
   PROTEIN_OPTIONS,
   PlanEntry,
   PlannerSnapshot,
-  SLOT_LABELS,
-  SLOT_OPTIONS,
   STARCH_OPTIONS,
   SwapSuggestion,
   WEEKDAY_NAMES,
+  WEEKDAY_SHORT,
   WeeklyTargets,
+  formatAllowedDays,
 } from "./types";
 
 type ActiveTab = "plan" | "dishes" | "rules";
@@ -317,7 +317,8 @@ export class MealPlannerPanel extends LitElement {
       name: "",
       proteins: ["none"],
       starches: ["none"],
-      slots: ["midweek"],
+      allowed_days: [1, 2, 3, 4],
+      is_wildcard: false,
       seasons: ["all"],
       active: true,
       notes: "",
@@ -330,9 +331,16 @@ export class MealPlannerPanel extends LitElement {
       ...dish,
       proteins: [...dish.proteins],
       starches: [...dish.starches],
-      slots: [...dish.slots],
+      allowed_days: [...dish.allowed_days],
       seasons: [...dish.seasons],
     };
+  }
+
+  private _toggleAllowedDay(days: number[], weekday: number): number[] {
+    const next = days.includes(weekday)
+      ? days.filter((d) => d !== weekday)
+      : [...days, weekday].sort((a, b) => a - b);
+    return next.length ? next : [weekday];
   }
 
   private _toggleChip(list: string[], value: string, allowNone = true): string[] {
@@ -354,7 +362,8 @@ export class MealPlannerPanel extends LitElement {
       name: this._editingDish.name.trim(),
       proteins: this._editingDish.proteins,
       starches: this._editingDish.starches,
-      slots: this._editingDish.slots,
+      allowed_days: this._editingDish.allowed_days,
+      is_wildcard: this._editingDish.is_wildcard,
       seasons: this._editingDish.seasons,
       active: this._editingDish.active,
       notes: this._editingDish.notes,
@@ -594,7 +603,7 @@ export class MealPlannerPanel extends LitElement {
       if (this._dishFilter === "active" && !d.active) return false;
       if (this._dishFilter === "resting" && d.active) return false;
       if (q) {
-        const hay = `${d.name} ${d.proteins.join(" ")} ${d.starches.join(" ")} ${d.slots.join(" ")}`.toLowerCase();
+        const hay = `${d.name} ${d.proteins.join(" ")} ${d.starches.join(" ")} ${formatAllowedDays(d.allowed_days)} ${d.is_wildcard ? "wildcard" : ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -643,9 +652,8 @@ export class MealPlannerPanel extends LitElement {
                     ${dish.starches
                       .filter((s) => s !== "none")
                       .map((s) => html`<span class="chip">${s}</span>`)}
-                    ${dish.slots.map(
-                      (sl) => html`<span class="chip chip-muted">${SLOT_LABELS[sl] || sl}</span>`
-                    )}
+                    <span class="chip chip-muted">${formatAllowedDays(dish.allowed_days)}</span>
+                    ${dish.is_wildcard ? html`<span class="chip chip-muted">Wildcard</span>` : nothing}
                     ${daysSince !== null && daysSince !== undefined
                       ? html`<span class="chip chip-muted">${daysSince}d ago</span>`
                       : nothing}
@@ -683,24 +691,11 @@ export class MealPlannerPanel extends LitElement {
     }
 
     return html`
-      <div class="section-title">Day-of-Week Slot Rules</div>
+      <div class="section-title">Day-of-Week Pinned Meals</div>
       <div class="card">
         ${this._draftRules.map((rule, idx) => html`
           <div class="rule-row">
-            <strong>${WEEKDAY_NAMES[rule.weekday].slice(0, 3)}</strong>
-            <select
-              class="select"
-              .value=${rule.slot}
-              @change=${(e: Event) => {
-                const next = [...this._draftRules];
-                next[idx] = { ...rule, slot: (e.target as HTMLSelectElement).value };
-                this._draftRules = next;
-              }}
-            >
-              ${SLOT_OPTIONS.map(
-                (sl) => html`<option value=${sl} ?selected=${rule.slot === sl}>${SLOT_LABELS[sl]}</option>`
-              )}
-            </select>
+            <strong>${WEEKDAY_NAMES[rule.weekday]}</strong>
             <select
               class="select"
               .value=${rule.pinned_dish_id ?? ""}
@@ -711,7 +706,7 @@ export class MealPlannerPanel extends LitElement {
                 this._draftRules = next;
               }}
             >
-              <option value="">Rotate automatically</option>
+              <option value="">Rotate from allowed dishes</option>
               ${snap.dishes.map(
                 (d) =>
                   html`<option value=${d.id} ?selected=${rule.pinned_dish_id === d.id}>
@@ -737,7 +732,6 @@ export class MealPlannerPanel extends LitElement {
                 min_fish_per_week: Number((e.target as HTMLInputElement).value),
               })}
           />
-          <span></span>
         </div>
         <div class="rule-row">
           <span>Max Wildcards</span>
@@ -753,7 +747,6 @@ export class MealPlannerPanel extends LitElement {
                 max_wildcards_per_week: Number((e.target as HTMLInputElement).value),
               })}
           />
-          <span></span>
         </div>
         <div class="rule-row">
           <span>Repeat Gap (d)</span>
@@ -769,7 +762,6 @@ export class MealPlannerPanel extends LitElement {
                 min_repeat_gap_days: Number((e.target as HTMLInputElement).value),
               })}
           />
-          <span></span>
         </div>
 
         <div style="margin-top: 12px;">
@@ -903,7 +895,7 @@ export class MealPlannerPanel extends LitElement {
                   void this._loadSuggestions(iso, this._includeOtherSlots);
                 }}
               />
-              Show dishes from all slots
+              Show dishes from all days
             </label>
           </div>
 
@@ -1072,23 +1064,68 @@ export class MealPlannerPanel extends LitElement {
           </div>
 
           <div class="field">
-            <label>Allowed Slots</label>
-            <div class="chip-picker">
-              ${SLOT_OPTIONS.map(
-                (sl) => html`
+            <label>Allowed Days</label>
+            <div class="chip-picker" style="margin-bottom: 8px;">
+              ${WEEKDAY_SHORT.map(
+                (label, wd) => html`
                   <button
-                    class="pick-chip ${dish.slots.includes(sl) ? "selected" : ""}"
+                    class="pick-chip ${dish.allowed_days.includes(wd) ? "selected" : ""}"
                     @click=${() =>
                       (this._editingDish = {
                         ...dish,
-                        slots: this._toggleChip(dish.slots, sl, false),
+                        allowed_days: this._toggleAllowedDay(dish.allowed_days, wd),
                       })}
                   >
-                    ${SLOT_LABELS[sl]}
+                    ${label}
                   </button>
                 `
               )}
             </div>
+            <div class="action-bar" style="margin-bottom: 0;">
+              <button
+                class="btn btn-sm"
+                @click=${() =>
+                  (this._editingDish = { ...dish, allowed_days: [1, 2, 3, 4] })}
+              >
+                Tue–Fri
+              </button>
+              <button
+                class="btn btn-sm"
+                @click=${() =>
+                  (this._editingDish = { ...dish, allowed_days: [4, 5] })}
+              >
+                Fri–Sat
+              </button>
+              <button
+                class="btn btn-sm"
+                @click=${() =>
+                  (this._editingDish = { ...dish, allowed_days: [6] })}
+              >
+                Sun
+              </button>
+              <button
+                class="btn btn-sm"
+                @click=${() =>
+                  (this._editingDish = { ...dish, allowed_days: [0, 1, 2, 3, 4, 5, 6] })}
+              >
+                Every day
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary-text-color, #fff);">
+              <input
+                type="checkbox"
+                .checked=${dish.is_wildcard}
+                @change=${(e: Event) =>
+                  (this._editingDish = {
+                    ...dish,
+                    is_wildcard: (e.target as HTMLInputElement).checked,
+                  })}
+              />
+              Wildcard dish (e.g. Random / Cookbook — limited per week)
+            </label>
           </div>
 
           <div class="field">

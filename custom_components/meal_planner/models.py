@@ -12,6 +12,27 @@ def new_id() -> str:
     return uuid.uuid4().hex[:12]
 
 
+def _migrate_slots_to_allowed_days(slots: list[str]) -> tuple[list[int], bool]:
+    """Convert legacy slot names into (allowed_days, is_wildcard)."""
+    days: set[int] = set()
+    is_wildcard = False
+    for sl in slots:
+        s = str(sl).lower()
+        if s == "light":
+            days.add(0)
+        elif s == "midweek":
+            days.update((1, 2, 3, 4))
+        elif s == "weekend":
+            days.update((4, 5))
+        elif s == "sunday_roast":
+            days.add(6)
+        elif s == "wildcard":
+            is_wildcard = True
+    if not days:
+        days = {1, 2, 3, 4, 5} if is_wildcard else {0, 1, 2, 3, 4, 5, 6}
+    return sorted(days), is_wildcard
+
+
 @dataclass
 class Dish:
     """A dish in the household meal library."""
@@ -20,7 +41,8 @@ class Dish:
     name: str
     proteins: list[str] = field(default_factory=list)
     starches: list[str] = field(default_factory=list)
-    slots: list[str] = field(default_factory=lambda: ["midweek"])
+    allowed_days: list[int] = field(default_factory=lambda: [1, 2, 3, 4])
+    is_wildcard: bool = False
     seasons: list[str] = field(default_factory=lambda: ["all"])
     active: bool = True
     notes: str = ""
@@ -39,7 +61,8 @@ class Dish:
             "name": self.name,
             "proteins": list(self.proteins),
             "starches": list(self.starches),
-            "slots": list(self.slots),
+            "allowed_days": sorted({int(d) for d in self.allowed_days if 0 <= int(d) <= 6}),
+            "is_wildcard": self.is_wildcard,
             "seasons": list(self.seasons),
             "active": self.active,
             "notes": self.notes,
@@ -47,12 +70,28 @@ class Dish:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Dish:
+        if "allowed_days" in data and data["allowed_days"] is not None:
+            allowed_days = sorted(
+                {int(d) for d in data["allowed_days"] if 0 <= int(d) <= 6}
+            )
+            is_wildcard = bool(data.get("is_wildcard", False))
+        else:
+            # Automatic migration from v0.1.x slot-based storage
+            allowed_days, migrated_wc = _migrate_slots_to_allowed_days(
+                data.get("slots", ["midweek"])
+            )
+            is_wildcard = bool(data.get("is_wildcard", migrated_wc))
+
+        if not allowed_days:
+            allowed_days = [0, 1, 2, 3, 4, 5, 6]
+
         return cls(
             id=str(data.get("id") or new_id()),
             name=str(data["name"]).strip(),
             proteins=[str(x).lower() for x in data.get("proteins", []) if x],
             starches=[str(x).lower() for x in data.get("starches", []) if x],
-            slots=[str(x).lower() for x in data.get("slots", ["midweek"]) if x] or ["midweek"],
+            allowed_days=allowed_days,
+            is_wildcard=is_wildcard,
             seasons=[str(x).lower() for x in data.get("seasons", ["all"]) if x] or ["all"],
             active=bool(data.get("active", True)),
             notes=str(data.get("notes", "")),
@@ -64,13 +103,11 @@ class DayRule:
     """Scheduling rule for a day of the week (0=Monday .. 6=Sunday)."""
 
     weekday: int
-    slot: str = "midweek"
     pinned_dish_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "weekday": self.weekday,
-            "slot": self.slot,
             "pinned_dish_id": self.pinned_dish_id,
         }
 
@@ -78,7 +115,6 @@ class DayRule:
     def from_dict(cls, data: dict[str, Any]) -> DayRule:
         return cls(
             weekday=int(data["weekday"]),
-            slot=str(data.get("slot", "midweek")).lower(),
             pinned_dish_id=data.get("pinned_dish_id") or None,
         )
 
@@ -179,16 +215,8 @@ class PlanEntry:
 
 
 def default_day_rules() -> dict[int, DayRule]:
-    """Return sensible default weekday rules (Mon=light, Tue-Fri=midweek, Sat=weekend, Sun=sunday_roast)."""
-    return {
-        0: DayRule(weekday=0, slot="light"),
-        1: DayRule(weekday=1, slot="midweek"),
-        2: DayRule(weekday=2, slot="midweek"),
-        3: DayRule(weekday=3, slot="midweek"),
-        4: DayRule(weekday=4, slot="midweek"),
-        5: DayRule(weekday=5, slot="weekend"),
-        6: DayRule(weekday=6, slot="sunday_roast"),
-    }
+    """Return default weekday rules (no pins by default)."""
+    return {wd: DayRule(weekday=wd) for wd in range(7)}
 
 
 @dataclass
@@ -240,7 +268,7 @@ class PlannerState:
 
 
 def infer_dish_metadata(name: str, weekdays_seen: set[int] | None = None) -> Dish:
-    """Create a Dish with smartly inferred protein, starch, and slot tags from its title."""
+    """Create a Dish with smartly inferred protein, starch, and allowed_days from its title."""
     clean = " ".join(name.strip().split())
     lower = clean.lower()
     seen = weekdays_seen or set()
@@ -248,7 +276,19 @@ def infer_dish_metadata(name: str, weekdays_seen: set[int] | None = None) -> Dis
     proteins: list[str] = []
     if any(w in lower for w in ("chicken", "poultry")):
         proteins.append("chicken")
-    if any(w in lower for w in ("beef", "steak", "spag bol", "bolognese", "lasagne", "cottage pie", "chilli", "meatball")):
+    if any(
+        w in lower
+        for w in (
+            "beef",
+            "steak",
+            "spag bol",
+            "bolognese",
+            "lasagne",
+            "cottage pie",
+            "chilli",
+            "meatball",
+        )
+    ):
         proteins.append("beef")
     if any(w in lower for w in ("pork", "gammon", "sausage", "rib", "bacon", "ham")):
         proteins.append("pork")
@@ -256,7 +296,10 @@ def infer_dish_metadata(name: str, weekdays_seen: set[int] | None = None) -> Dis
         proteins.append("lamb")
     if "duck" in lower:
         proteins.append("duck")
-    if any(w in lower for w in ("fish", "salmon", "trout", "sea bass", "cod", "haddock", "prawn", "tuna")):
+    if any(
+        w in lower
+        for w in ("fish", "salmon", "trout", "sea bass", "cod", "haddock", "prawn", "tuna")
+    ):
         proteins.append("fish")
     if not proteins:
         proteins = ["none"]
@@ -277,32 +320,29 @@ def infer_dish_metadata(name: str, weekdays_seen: set[int] | None = None) -> Dis
     if not starches:
         starches = ["none"]
 
-    slots: list[str] = []
-    if any(w in lower for w in ("random", "cookbook")):
-        slots.append("wildcard")
-        if 5 in seen:
-            slots.append("weekend")
-        if any(d in seen for d in (1, 2, 3, 4)):
-            slots.append("midweek")
-    elif "light" in lower or seen == {0}:
-        slots.append("light")
+    is_wildcard = any(w in lower for w in ("random", "cookbook"))
+    days: set[int] = set()
+    if "light" in lower or seen == {0}:
+        days = {0}
+    elif seen == {6}:
+        days = {6}
+    elif seen == {5}:
+        days = {4, 5}
     else:
         if 6 in seen:
-            slots.append("sunday_roast")
+            days.add(6)
         if 5 in seen:
-            slots.append("weekend")
-        if any(d in seen for d in (1, 2, 3, 4)) or not slots:
-            slots.append("midweek")
-
-    # Deduplicate preserving order
-    slots = list(dict.fromkeys(slots))
+            days.update((4, 5))
+        if any(d in seen for d in (1, 2, 3, 4)) or not days:
+            days.update((1, 2, 3, 4))
 
     return Dish(
         id=new_id(),
         name=clean,
         proteins=proteins,
         starches=starches,
-        slots=slots,
+        allowed_days=sorted(days),
+        is_wildcard=is_wildcard,
         seasons=["all"],
         active=True,
     )

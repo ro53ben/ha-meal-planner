@@ -18,27 +18,27 @@ def _sample_state() -> PlannerState:
     state = PlannerState()
     dishes = [
         # Light Monday
-        Dish("light", "Light Tea", ["none"], ["none"], ["light"]),
+        Dish("light", "Light Tea", ["none"], ["none"], [0]),
         # Sunday roasts
-        Dish("roast_beef", "Beef", ["beef"], ["potatoes"], ["sunday_roast"]),
-        Dish("roast_chicken", "Chicken", ["chicken"], ["potatoes"], ["sunday_roast"]),
-        Dish("roast_pork", "Pork", ["pork"], ["potatoes"], ["sunday_roast"]),
-        Dish("roast_lamb", "Lamb", ["lamb"], ["potatoes"], ["sunday_roast"]),
-        # Midweek
-        Dish("nigella_chx", "Nigella Chicken", ["chicken"], ["potatoes"], ["midweek"]),
-        Dish("chx_pesto", "Chicken Pesto", ["chicken"], ["pasta"], ["midweek"]),
-        Dish("salmon", "Salmon", ["fish"], ["rice"], ["midweek"]),
-        Dish("fish_chips", "Fish & Chips", ["fish"], ["chips"], ["midweek"]),
-        Dish("pork_chips", "Pork Chop Chips", ["pork"], ["chips"], ["midweek"]),
-        Dish("gammon", "Gammon", ["pork"], ["potatoes"], ["midweek"]),
-        Dish("chilli", "Chilli", ["beef"], ["rice"], ["midweek"]),
-        Dish("curry", "Curry", ["chicken"], ["rice"], ["midweek"]),
-        Dish("sausages", "Sausages", ["pork"], ["potatoes"], ["midweek"]),
-        Dish("random", "Random", ["none"], ["none"], ["midweek", "wildcard"]),
-        # Weekend
-        Dish("steak_chips", "Steak & Chips", ["beef"], ["chips"], ["weekend"]),
-        Dish("lasagne", "Lasagne", ["beef"], ["pasta"], ["weekend"]),
-        Dish("ribs", "BBQ Ribs", ["pork"], ["chips"], ["weekend"]),
+        Dish("roast_beef", "Beef", ["beef"], ["potatoes"], [6]),
+        Dish("roast_chicken", "Chicken", ["chicken"], ["potatoes"], [6]),
+        Dish("roast_pork", "Pork", ["pork"], ["potatoes"], [6]),
+        Dish("roast_lamb", "Lamb", ["lamb"], ["potatoes"], [6]),
+        # Midweek (Tue-Fri)
+        Dish("nigella_chx", "Nigella Chicken", ["chicken"], ["potatoes"], [1, 2, 3, 4]),
+        Dish("chx_pesto", "Chicken Pesto", ["chicken"], ["pasta"], [1, 2, 3, 4]),
+        Dish("salmon", "Salmon", ["fish"], ["rice"], [1, 2, 3, 4]),
+        Dish("fish_chips", "Fish & Chips", ["fish"], ["chips"], [1, 2, 3, 4]),
+        Dish("pork_chips", "Pork Chop Chips", ["pork"], ["chips"], [1, 2, 3, 4]),
+        Dish("gammon", "Gammon", ["pork"], ["potatoes"], [1, 2, 3, 4]),
+        Dish("chilli", "Chilli", ["beef"], ["rice"], [1, 2, 3, 4]),
+        Dish("curry", "Curry", ["chicken"], ["rice"], [1, 2, 3, 4]),
+        Dish("sausages", "Sausages", ["pork"], ["potatoes"], [1, 2, 3, 4]),
+        Dish("random", "Random", ["none"], ["none"], [1, 2, 3, 4], is_wildcard=True),
+        # Weekend (Fri-Sat)
+        Dish("steak_chips", "Steak & Chips", ["beef"], ["chips"], [4, 5]),
+        Dish("lasagne", "Lasagne", ["beef"], ["pasta"], [4, 5]),
+        Dish("ribs", "BBQ Ribs", ["pork"], ["chips"], [4, 5]),
     ]
     for d in dishes:
         state.dishes[d.id] = d
@@ -47,7 +47,7 @@ def _sample_state() -> PlannerState:
 
 
 class TestScheduler(unittest.TestCase):
-    """Verify hard constraints, soft spacing, locks, and swap suggestions."""
+    """Verify hard constraints, allowed days, locks, and swap suggestions."""
 
     def test_no_back_to_back_protein_or_starch_over_four_weeks(self) -> None:
         state = _sample_state()
@@ -65,12 +65,9 @@ class TestScheduler(unittest.TestCase):
             )
             entry = state.entries[day.isoformat()]
             dish = state.dishes[entry.planned_dish_id]
+            self.assertIn(day.weekday(), dish.allowed_days)
             if day.weekday() == 0:
                 self.assertEqual(dish.id, "light")
-            elif day.weekday() == 6:
-                self.assertIn("sunday_roast", dish.slots)
-            elif day.weekday() == 5:
-                self.assertIn("weekend", dish.slots)
 
     def test_locked_day_is_preserved_and_respected_bidirectionally(self) -> None:
         state = _sample_state()
@@ -85,9 +82,7 @@ class TestScheduler(unittest.TestCase):
         start = date(2026, 12, 28)
         generate_plan(state, start, days=7, seed=7)
 
-        # Wednesday stayed locked
         self.assertEqual(state.entries[wed.isoformat()].planned_dish_id, "pork_chips")
-        # Neither Tuesday nor Thursday should have pork or chips
         tue_dish = state.dishes[state.entries["2026-12-29"].planned_dish_id]
         thu_dish = state.dishes[state.entries["2026-12-31"].planned_dish_id]
         self.assertNotIn("pork", tue_dish.effective_proteins())
@@ -107,15 +102,12 @@ class TestScheduler(unittest.TestCase):
 
     def test_suggest_swaps_ranks_valid_above_conflicting(self) -> None:
         state = _sample_state()
-        # Tuesday = Fish & Chips (fish + chips)
         state.entries["2026-12-29"] = PlanEntry(
             date="2026-12-29", planned_dish_id="fish_chips", locked=True
         )
         suggestions = suggest_swaps(state, date(2026, 12, 30))
         self.assertTrue(len(suggestions) > 0)
-        # Top suggestion must have zero warnings
         self.assertEqual(suggestions[0].warnings, [])
-        # Pork Chop Chips (chips) and Salmon (fish) should carry warnings and rank below clean dishes
         by_id = {s.dish_id: s for s in suggestions}
         self.assertTrue(len(by_id["pork_chips"].warnings) > 0)
         self.assertTrue(len(by_id["salmon"].warnings) > 0)

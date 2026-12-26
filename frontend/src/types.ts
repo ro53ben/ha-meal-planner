@@ -21,7 +21,8 @@ export interface Dish {
   name: string;
   proteins: string[];
   starches: string[];
-  slots: string[];
+  allowed_days: number[];
+  is_wildcard: boolean;
   seasons: string[];
   active: boolean;
   notes: string;
@@ -30,7 +31,6 @@ export interface Dish {
 
 export interface DayRule {
   weekday: number;
-  slot: string;
   pinned_dish_id: string | null;
 }
 
@@ -101,14 +101,6 @@ export const STARCH_OPTIONS = [
   "none",
 ] as const;
 
-export const SLOT_OPTIONS = [
-  "midweek",
-  "sunday_roast",
-  "weekend",
-  "light",
-  "wildcard",
-] as const;
-
 export const WEEKDAY_NAMES = [
   "Monday",
   "Tuesday",
@@ -119,10 +111,18 @@ export const WEEKDAY_NAMES = [
   "Sunday",
 ] as const;
 
-export const SLOT_LABELS: Record<string, string> = {
-  midweek: "Midweek",
-  sunday_roast: "Sunday Roast",
-  weekend: "Weekend",
-  light: "Light Tea",
-  wildcard: "Wildcard",
-};
+export const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+export function formatAllowedDays(days: number[]): string {
+  const sorted = [...new Set(days)].sort((a, b) => a - b);
+  if (sorted.length === 7) return "Every day";
+  if (sorted.length === 0) return "None";
+  // Detect single contiguous range (e.g. Tue–Fri)
+  if (
+    sorted.length >= 3 &&
+    sorted[sorted.length - 1] - sorted[0] === sorted.length - 1
+  ) {
+    return `${WEEKDAY_SHORT[sorted[0]]}–${WEEKDAY_SHORT[sorted[sorted.length - 1]]}`;
+  }
+  return sorted.map((d) => WEEKDAY_SHORT[d]).join(", ");
+}

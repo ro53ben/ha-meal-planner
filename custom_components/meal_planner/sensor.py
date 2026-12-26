@@ -97,7 +97,7 @@ class MealDaySensor(SensorEntity):
             if dish:
                 attrs["proteins"] = dish.proteins
                 attrs["starches"] = dish.starches
-                attrs["slots"] = dish.slots
+                attrs["allowed_days"] = dish.allowed_days
         if self._day_offset == 0:
             # Include compact 7-day preview on tonight's sensor for easy dashboard use
             week: list[dict[str, str]] = []

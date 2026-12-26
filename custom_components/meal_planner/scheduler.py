@@ -151,8 +151,8 @@ def _score_candidate(
         score += 18.0 if target.weekday() >= 2 else 10.0
 
     # Soft weekly balance: limit wildcards per week
-    wildcard_count = sum(1 for d in week_dishes if "wildcard" in d.slots)
-    if "wildcard" in dish.slots:
+    wildcard_count = sum(1 for d in week_dishes if d.is_wildcard)
+    if dish.is_wildcard:
         if wildcard_count >= state.weekly_targets.max_wildcards_per_week:
             score -= 250.0
         elif wildcard_count == 0 and target.weekday() in (1, 2, 3, 4):
@@ -165,18 +165,17 @@ def _score_candidate(
     return score, warnings, days_since
 
 
-def _eligible_dishes_for_slot(
-    state: PlannerState, slot: str, include_inactive: bool = False
+def _eligible_dishes_for_weekday(
+    state: PlannerState, weekday: int, include_inactive: bool = False
 ) -> list[Dish]:
-    """Return dishes matching `slot`, falling back to any active dish if none match."""
+    """Return dishes allowed on `weekday`, falling back to any active dish if none match."""
     pool = [
         d
         for d in state.dishes.values()
-        if (include_inactive or d.active) and slot in d.slots
+        if (include_inactive or d.active) and weekday in d.allowed_days
     ]
     if pool:
         return pool
-    # Graceful fallback: if slot is midweek/weekend and empty, try midweek or any active dish
     return [d for d in state.dishes.values() if include_inactive or d.active]
 
 
@@ -188,13 +187,10 @@ def suggest_swaps(
     limit: int = 20,
 ) -> list[SwapSuggestion]:
     """Return ranked swap candidates for `target`."""
-    rule = state.day_rules.get(target.weekday())
-    slot = rule.slot if rule else "midweek"
-
     if include_other_slots:
         candidates = [d for d in state.dishes.values() if d.active]
     else:
-        candidates = _eligible_dishes_for_slot(state, slot)
+        candidates = _eligible_dishes_for_weekday(state, target.weekday())
 
     current = _dish_for_date(state, target)
     results: list[SwapSuggestion] = []
@@ -254,8 +250,7 @@ def generate_plan(
                 chosen_id = pinned.id
 
         if chosen_id is None:
-            slot = rule.slot if rule else "midweek"
-            candidates = _eligible_dishes_for_slot(state, slot)
+            candidates = _eligible_dishes_for_weekday(state, target.weekday())
             if not candidates:
                 continue
 

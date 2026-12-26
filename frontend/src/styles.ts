@@ -403,7 +403,7 @@ export const panelStyles = css`
 
   .rule-row {
     display: grid;
-    grid-template-columns: 92px 1fr 1fr;
+    grid-template-columns: 110px 1fr;
     gap: 8px;
     align-items: center;
     margin-bottom: 8px;
@@ -411,7 +411,7 @@ export const panelStyles = css`
 
   @media (max-width: 500px) {
     .rule-row {
-      grid-template-columns: 76px 1fr 1fr;
+      grid-template-columns: 90px 1fr;
     }
   }
 

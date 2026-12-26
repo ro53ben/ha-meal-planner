@@ -307,9 +307,9 @@ async def async_import_from_calendar(
         existing_by_lower[clean_name.lower()] = dish
         added_dishes += 1
 
-    # If a "Light Tea" dish was imported and Monday is light with no pin, pin it automatically
+    # If a "Light Tea" dish was imported and Monday has no pin, pin it automatically
     light_dish = next(
-        (d for d in state.dishes.values() if "light" in d.slots and "light" in d.name.lower()),
+        (d for d in state.dishes.values() if d.allowed_days == [0] and "light" in d.name.lower()),
         None,
     )
     if light_dish and 0 in state.day_rules and not state.day_rules[0].pinned_dish_id:
