@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "meal_planner"
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 
 STORAGE_KEY = f"{DOMAIN}.storage"
 STORAGE_VERSION = 1
@@ -45,6 +45,7 @@ PROTEIN_OPTIONS: tuple[str, ...] = (
     "chicken",
     "beef",
     "pork",
+    "sausages",
     "lamb",
     "duck",
     "fish",

@@ -89,6 +89,7 @@ export const PROTEIN_OPTIONS = [
   "chicken",
   "beef",
   "pork",
+  "sausages",
   "lamb",
   "duck",
   "fish",

@@ -1008,6 +1008,7 @@ const Ht = pt`
   "chicken",
   "beef",
   "pork",
+  "sausages",
   "lamb",
   "duck",
   "fish",
