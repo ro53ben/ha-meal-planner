@@ -791,11 +791,14 @@ export class MealPlannerPanel extends LitElement {
     const dishes = this._dishMap();
     const calendars = this._availableCalendars();
 
-    // Past 14 days history
+    // Past 14 days history (strictly yesterday and older, plus today only if already eaten/swapped)
     const historyDates: string[] = [];
     for (let i = 0; i <= 14; i++) {
       const iso = this._addDays(snap.today, -i);
-      if (snap.entries[iso]) historyDates.push(iso);
+      const e = snap.entries[iso];
+      if (!e) continue;
+      if (i === 0 && e.status !== "eaten" && e.status !== "swapped") continue;
+      historyDates.push(iso);
     }
 
     return html`
@@ -958,17 +961,33 @@ export class MealPlannerPanel extends LitElement {
           : nothing}
       </div>
 
-      <div class="section-title">Recent History</div>
+      <div class="section-title">Recent History (tap any day to edit or confirm)</div>
       ${historyDates.length === 0
         ? html`<div class="card empty">No past meals logged yet.</div>`
         : historyDates.map((iso) => {
             const entry = snap.entries[iso];
             const title = this._entryDisplayTitle(entry, dishes) || "Skipped";
             const { weekday, shortDate } = this._formatDateHeading(iso);
+            const chipClass =
+              entry.status === "eaten" || entry.status === "swapped"
+                ? "chip-ok"
+                : entry.status === "planned"
+                  ? "chip-warn"
+                  : "chip-muted";
+            const statusLabel =
+              entry.status === "planned"
+                ? "unconfirmed"
+                : entry.status === "swapped"
+                  ? "swapped (eaten)"
+                  : entry.status;
             return html`
-              <div class="card day-header" style="margin-bottom: 6px;">
+              <div
+                class="card day-card day-header"
+                style="margin-bottom: 6px;"
+                @click=${() => this._openDayModal(iso)}
+              >
                 <span><strong>${weekday}, ${shortDate}</strong> — ${title}</span>
-                <span class="chip chip-muted">${entry.status}</span>
+                <span class="chip ${chipClass}">${statusLabel}</span>
               </div>
             `;
           })}
