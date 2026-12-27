@@ -156,11 +156,39 @@ class MealPlannerCoordinator:
 
     # --- Dish CRUD ---
 
+    async def _async_replace_future_unlocked_for_dish(self, dish_id: str) -> bool:
+        """Re-roll any future unlocked planned entries currently using `dish_id`."""
+        today_iso = dt_util.now().date().isoformat()
+        dates_to_replace = sorted(
+            iso
+            for iso, entry in self.state.entries.items()
+            if iso >= today_iso
+            and not entry.locked
+            and entry.status == "planned"
+            and entry.planned_dish_id == dish_id
+        )
+        if not dates_to_replace:
+            return False
+        await self.async_refresh_holidays()
+        holiday_dates = set(self._holidays.keys())
+        for iso in dates_to_replace:
+            generate_plan(
+                self.state,
+                date.fromisoformat(iso),
+                1,
+                overwrite_unlocked=True,
+                holiday_dates=holiday_dates,
+            )
+        return True
+
     async def async_save_dish(self, data: dict[str, Any]) -> Dish:
         dish_id = data.get("id") or new_id()
         dish = Dish.from_dict({**data, "id": dish_id})
         self.state.dishes[dish.id] = dish
-        await self._async_commit(sync_calendar=False)
+        replaced = False
+        if not dish.active:
+            replaced = await self._async_replace_future_unlocked_for_dish(dish.id)
+        await self._async_commit(sync_calendar=replaced)
         return dish
 
     async def async_toggle_dish(self, dish_id: str, active: bool) -> Dish | None:
@@ -168,7 +196,10 @@ class MealPlannerCoordinator:
         if not dish:
             return None
         dish.active = active
-        await self._async_commit(sync_calendar=False)
+        replaced = False
+        if not active:
+            replaced = await self._async_replace_future_unlocked_for_dish(dish_id)
+        await self._async_commit(sync_calendar=replaced)
         return dish
 
     async def async_delete_dish(self, dish_id: str) -> bool:
