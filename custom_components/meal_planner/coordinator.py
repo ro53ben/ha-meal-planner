@@ -7,7 +7,8 @@ import logging
 from typing import Any, Callable
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .calendar_sync import (
@@ -50,6 +51,7 @@ class MealPlannerCoordinator:
         self.reminder = WeeklyReviewReminder(hass, self)
         self._listeners: list[Callable[[], None]] = []
         self._holidays: dict[str, str] = {}
+        self._unsub_started: CALLBACK_TYPE | None = None
 
     @property
     def options(self) -> dict[str, Any]:
@@ -59,7 +61,17 @@ class MealPlannerCoordinator:
     async def async_initialize(self) -> None:
         """Load state from .storage and start reminder scheduler."""
         self.state = await self.store.async_load()
-        await self.async_refresh_holidays()
+        if self.hass.is_running:
+            await self.async_refresh_holidays()
+        else:
+            async def _on_ha_started(_event: Event) -> None:
+                self._unsub_started = None
+                await self.async_refresh_holidays()
+                self._notify_listeners()
+
+            self._unsub_started = self.hass.bus.async_listen_once(
+                EVENT_HOMEASSISTANT_STARTED, _on_ha_started
+            )
         self.reminder.start()
 
     async def async_refresh_holidays(self) -> dict[str, str]:
@@ -80,6 +92,9 @@ class MealPlannerCoordinator:
 
     def async_shutdown(self) -> None:
         """Stop timers and clear listeners."""
+        if self._unsub_started is not None:
+            self._unsub_started()
+            self._unsub_started = None
         self.reminder.stop()
         self._listeners.clear()
 

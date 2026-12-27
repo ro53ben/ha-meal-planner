@@ -348,6 +348,12 @@ async def async_get_holiday_map(
     """Fetch bank/public holidays from a Home Assistant calendar entity as {YYYY-MM-DD: summary}."""
     if not holiday_calendar_entity_id:
         return {}
+    if hass.states.get(holiday_calendar_entity_id) is None:
+        _LOGGER.debug(
+            "Holiday calendar %s not yet available; skipping holiday fetch",
+            holiday_calendar_entity_id,
+        )
+        return {}
 
     tz = dt_util.get_default_time_zone()
     start_dt = datetime.combine(start_date, time(0, 0), tzinfo=tz)
