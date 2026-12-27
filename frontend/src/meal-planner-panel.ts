@@ -17,7 +17,7 @@ import {
   formatAllowedDays,
 } from "./types";
 
-type ActiveTab = "plan" | "dishes" | "rules";
+type ActiveTab = "plan" | "dishes" | "history" | "settings";
 type DishFilter = "all" | "active" | "resting" | "takeaway";
 
 @customElement("meal-planner-panel")
@@ -515,6 +515,16 @@ export class MealPlannerPanel extends LitElement {
         <div class="topbar-row">
           <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
           <h1 class="topbar-title">Meal Planner</h1>
+          <button
+            class="icon-btn ${this._tab === "settings" ? "active" : ""}"
+            title="Rules & Settings"
+            aria-label="Rules & Settings"
+            @click=${() => (this._tab = this._tab === "settings" ? "plan" : "settings")}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+            </svg>
+          </button>
         </div>
         <div class="tabs">
           <button
@@ -530,10 +540,10 @@ export class MealPlannerPanel extends LitElement {
             Dishes (${this._snapshot?.dishes.length ?? 0})
           </button>
           <button
-            class="tab ${this._tab === "rules" ? "active" : ""}"
-            @click=${() => (this._tab = "rules")}
+            class="tab ${this._tab === "history" ? "active" : ""}"
+            @click=${() => (this._tab = "history")}
           >
-            History & Rules
+            History
           </button>
         </div>
       </div>
@@ -545,7 +555,9 @@ export class MealPlannerPanel extends LitElement {
             ? this._renderPlanTab()
             : this._tab === "dishes"
               ? this._renderDishesTab()
-              : this._renderRulesTab()}
+              : this._tab === "history"
+                ? this._renderHistoryTab()
+                : this._renderSettingsTab()}
       </div>
 
       ${this._selectedDate ? this._renderDayModal() : nothing}
@@ -597,7 +609,7 @@ export class MealPlannerPanel extends LitElement {
               <p>Your dish library is empty.</p>
               <button
                 class="btn btn-primary"
-                @click=${() => (this._tab = "rules")}
+                @click=${() => (this._tab = "settings")}
               >
                 Import from Existing Calendar
               </button>
@@ -786,14 +798,13 @@ export class MealPlannerPanel extends LitElement {
     `;
   }
 
-  private _renderRulesTab() {
+  private _renderHistoryTab() {
     const snap = this._snapshot!;
     const dishes = this._dishMap();
-    const calendars = this._availableCalendars();
 
-    // Past 14 days history (strictly yesterday and older, plus today only if already eaten/swapped)
+    // Past 30 days history (strictly yesterday and older, plus today only if already eaten/swapped)
     const historyDates: string[] = [];
-    for (let i = 0; i <= 14; i++) {
+    for (let i = 0; i <= 30; i++) {
       const iso = this._addDays(snap.today, -i);
       const e = snap.entries[iso];
       if (!e) continue;
@@ -802,7 +813,45 @@ export class MealPlannerPanel extends LitElement {
     }
 
     return html`
-      <div class="section-title">Day-of-Week Pinned Meals</div>
+      <div class="section-title" style="margin-top: 2px;">Recent History (tap any day to edit or confirm)</div>
+      ${historyDates.length === 0
+        ? html`<div class="card empty">No past meals logged yet.</div>`
+        : historyDates.map((iso) => {
+            const entry = snap.entries[iso];
+            const title = this._entryDisplayTitle(entry, dishes) || "Skipped";
+            const { weekday, shortDate } = this._formatDateHeading(iso);
+            const chipClass =
+              entry.status === "eaten" || entry.status === "swapped"
+                ? "chip-ok"
+                : entry.status === "planned"
+                  ? "chip-warn"
+                  : "chip-muted";
+            const statusLabel =
+              entry.status === "planned"
+                ? "unconfirmed"
+                : entry.status === "swapped"
+                  ? "swapped (eaten)"
+                  : entry.status;
+            return html`
+              <div
+                class="card day-card day-header"
+                style="margin-bottom: 6px;"
+                @click=${() => this._openDayModal(iso)}
+              >
+                <span><strong>${weekday}, ${shortDate}</strong> — ${title}</span>
+                <span class="chip ${chipClass}">${statusLabel}</span>
+              </div>
+            `;
+          })}
+    `;
+  }
+
+  private _renderSettingsTab() {
+    const snap = this._snapshot!;
+    const calendars = this._availableCalendars();
+
+    return html`
+      <div class="section-title" style="margin-top: 2px;">Day-of-Week Pinned Meals</div>
       <div class="card">
         ${this._draftRules.map((rule, idx) => html`
           <div class="rule-row">
@@ -900,42 +949,6 @@ export class MealPlannerPanel extends LitElement {
         </div>
       </div>
 
-      <div class="section-title">Import Dishes from Calendar</div>
-      <div class="card">
-        <div class="field">
-          <label>Source Home Assistant Calendar (e.g. legacy Menu)</label>
-          <select
-            class="select"
-            style="width: 100%;"
-            .value=${this._importCalendarEntity}
-            @change=${(e: Event) =>
-              (this._importCalendarEntity = (e.target as HTMLSelectElement).value)}
-          >
-            ${calendars.map(
-              (c) => html`<option value=${c} ?selected=${c === this._importCalendarEntity}>${c}</option>`
-            )}
-          </select>
-        </div>
-        <div class="action-bar" style="align-items: center; margin-bottom: 10px;">
-          <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
-            <input
-              type="checkbox"
-              .checked=${this._importSchedule}
-              @change=${(e: Event) =>
-                (this._importSchedule = (e.target as HTMLInputElement).checked)}
-            />
-            Also import upcoming schedule dates
-          </label>
-        </div>
-        <button
-          class="btn btn-primary"
-          ?disabled=${this._busy || !this._importCalendarEntity}
-          @click=${() => this._importFromCalendar()}
-        >
-          Import Dishes (Next ${this._importDays} Days)
-        </button>
-      </div>
-
       <div class="section-title">Calendar Sync</div>
       <div class="card">
         <div class="meal-sub">
@@ -961,36 +974,45 @@ export class MealPlannerPanel extends LitElement {
           : nothing}
       </div>
 
-      <div class="section-title">Recent History (tap any day to edit or confirm)</div>
-      ${historyDates.length === 0
-        ? html`<div class="card empty">No past meals logged yet.</div>`
-        : historyDates.map((iso) => {
-            const entry = snap.entries[iso];
-            const title = this._entryDisplayTitle(entry, dishes) || "Skipped";
-            const { weekday, shortDate } = this._formatDateHeading(iso);
-            const chipClass =
-              entry.status === "eaten" || entry.status === "swapped"
-                ? "chip-ok"
-                : entry.status === "planned"
-                  ? "chip-warn"
-                  : "chip-muted";
-            const statusLabel =
-              entry.status === "planned"
-                ? "unconfirmed"
-                : entry.status === "swapped"
-                  ? "swapped (eaten)"
-                  : entry.status;
-            return html`
-              <div
-                class="card day-card day-header"
-                style="margin-bottom: 6px;"
-                @click=${() => this._openDayModal(iso)}
-              >
-                <span><strong>${weekday}, ${shortDate}</strong> — ${title}</span>
-                <span class="chip ${chipClass}">${statusLabel}</span>
-              </div>
-            `;
-          })}
+      <details class="card" style="margin-top: 14px;">
+        <summary style="cursor: pointer; font-weight: 500; color: var(--secondary-text-color, #aaa);">
+          One-off Migration: Import Dishes from Calendar
+        </summary>
+        <div style="margin-top: 12px;">
+          <div class="field">
+            <label>Source Home Assistant Calendar</label>
+            <select
+              class="select"
+              style="width: 100%;"
+              .value=${this._importCalendarEntity}
+              @change=${(e: Event) =>
+                (this._importCalendarEntity = (e.target as HTMLSelectElement).value)}
+            >
+              ${calendars.map(
+                (c) => html`<option value=${c} ?selected=${c === this._importCalendarEntity}>${c}</option>`
+              )}
+            </select>
+          </div>
+          <div class="action-bar" style="align-items: center; margin-bottom: 10px;">
+            <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
+              <input
+                type="checkbox"
+                .checked=${this._importSchedule}
+                @change=${(e: Event) =>
+                  (this._importSchedule = (e.target as HTMLInputElement).checked)}
+              />
+              Also import upcoming schedule dates
+            </label>
+          </div>
+          <button
+            class="btn btn-primary"
+            ?disabled=${this._busy || !this._importCalendarEntity}
+            @click=${() => this._importFromCalendar()}
+          >
+            Import Dishes (Next ${this._importDays} Days)
+          </button>
+        </div>
+      </details>
     `;
   }
 

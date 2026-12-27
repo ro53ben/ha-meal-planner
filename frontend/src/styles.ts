@@ -39,6 +39,27 @@ export const panelStyles = css`
     margin: 0;
   }
 
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.88;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  .icon-btn:hover,
+  .icon-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    opacity: 1;
+  }
+
   .tabs {
     display: flex;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
